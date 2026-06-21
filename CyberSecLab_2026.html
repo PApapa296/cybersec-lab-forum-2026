@@ -1,0 +1,3161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>サイバーセキュリティ体験ラボ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+JP:wght@400;700;900&family=Creepster&display=swap');
+
+:root {
+  --bg: #0a0e17;
+  --surface: #111827;
+  --surface2: #1a2234;
+  --border: #1e2d44;
+  --green: #00ff88;
+  --red: #ff3366;
+  --orange: #ff8800;
+  --yellow: #ffdd00;
+  --cyan: #00ddff;
+  --text: #c8d6e5;
+  --text-dim: #6b7c93;
+  --mono: 'Share Tech Mono', monospace;
+  --sans: 'Noto Sans JP', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,.015) 2px,rgba(0,255,136,.015) 4px);pointer-events:none;z-index:50}
+
+/* Glitch effect class */
+@keyframes glitch1{0%{clip-path:inset(20% 0 60% 0);transform:translate(-4px)}20%{clip-path:inset(60% 0 10% 0);transform:translate(4px)}40%{clip-path:inset(40% 0 30% 0);transform:translate(-2px)}60%{clip-path:inset(80% 0 5% 0);transform:translate(3px)}80%{clip-path:inset(10% 0 70% 0);transform:translate(-3px)}100%{clip-path:inset(50% 0 30% 0);transform:translate(2px)}}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.6}75%{opacity:.9}}
+
+/* Threat ticker */
+.threat-ticker{background:#1a0000;border-bottom:1px solid #331111;padding:6px 0;overflow:hidden;white-space:nowrap;font-family:var(--mono);font-size:10px;position:relative}
+.threat-ticker::before{content:'🔴 LIVE';position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#ff0000;font-weight:bold;z-index:2;background:#1a0000;padding-right:8px;animation:blink 1s infinite}
+.ticker-track{display:inline-block;padding-left:60px;animation:tickerScroll 40s linear infinite}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ticker-track span{color:#ff4444;margin-right:40px}
+.ticker-track .sep{color:#331111;margin:0 16px}
+
+/* Header */
+.header{text-align:center;padding:20px 16px 12px}
+.header::before{content:'⚠ SECURITY TRAINING LAB ⚠';display:block;font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:4px;margin-bottom:12px;animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.header h1{font-family:var(--mono);font-size:clamp(20px,5vw,38px);color:var(--green);text-shadow:0 0 20px rgba(0,255,136,.3);letter-spacing:2px}
+.header p{color:var(--text-dim);margin-top:6px;font-size:13px}
+
+/* Tabs */
+.tab-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 16px}
+.tab-btn{font-family:var(--mono);font-size:12px;padding:14px 8px;background:var(--surface);color:var(--text-dim);border:1px solid var(--border);cursor:pointer;transition:all .3s;text-align:center;min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.tab-btn:hover,.tab-btn:active{color:var(--green);border-color:var(--green);background:rgba(0,255,136,.05)}
+.tab-btn.active{color:var(--bg);background:var(--green);border-color:var(--green);font-weight:bold}
+.tab-btn .ti{margin-right:4px;font-size:16px}
+
+/* Panels */
+.panel{display:none;max-width:900px;margin:0 auto;padding:0 14px 60px;animation:fadeIn .4s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ph{text-align:center;margin-bottom:24px}
+.ph h2{font-family:var(--mono);font-size:clamp(16px,3.5vw,22px);color:var(--green);margin-bottom:6px}
+.ph p{color:var(--text-dim);font-size:13px;line-height:1.7}
+
+.card{background:var(--surface);border:1px solid var(--border);padding:18px 14px;margin-bottom:16px;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--green)}
+
+/* ===== 1. PASSWORD ===== */
+.pw-input{width:100%;font-family:var(--mono);font-size:18px;padding:14px 16px;background:var(--bg);border:2px solid var(--border);color:var(--green);outline:none;letter-spacing:2px;margin-bottom:14px;transition:border .3s}
+.pw-input:focus{border-color:var(--green)}
+.pw-input::placeholder{color:var(--text-dim);letter-spacing:1px;font-size:13px}
+.crack-btn{font-family:var(--mono);font-size:15px;padding:16px;background:var(--red);color:#fff;border:none;cursor:pointer;width:100%;letter-spacing:3px;text-transform:uppercase;min-height:52px;transition:all .3s}
+.crack-btn:hover,.crack-btn:active{background:#ff1a53;box-shadow:0 0 30px rgba(255,51,102,.3)}
+.crack-result{margin-top:16px;display:none}
+.crack-anim{background:#000;border:1px solid var(--border);padding:10px;font-family:var(--mono);font-size:10px;color:var(--green);height:100px;overflow:hidden;margin-bottom:12px}
+.crack-anim .line{opacity:.6;white-space:nowrap;overflow:hidden}
+.crack-anim .line.found{color:var(--red);opacity:1;font-weight:bold}
+.crack-time{font-family:var(--mono);font-size:clamp(22px,5vw,42px);text-align:center;padding:16px;margin-bottom:12px;white-space:pre-line}
+.crack-time.instant{color:var(--red)}.crack-time.fast{color:var(--orange)}.crack-time.medium{color:var(--yellow)}.crack-time.strong{color:var(--green)}
+.meter-bar{height:8px;background:var(--bg);border:1px solid var(--border);margin-bottom:8px;overflow:hidden}
+.meter-fill{height:100%;width:0;transition:width .6s,background .6s}
+.pw-tips{font-size:12px;color:var(--text-dim);line-height:1.9;max-height:none}
+.pw-tips .bad{color:var(--red)}.pw-tips .good{color:var(--green)}
+
+/* ===== 2. EXIF ===== */
+.dropzone{border:2px dashed var(--border);padding:40px 16px;text-align:center;cursor:pointer;transition:all .3s;background:var(--surface);position:relative}
+.dropzone:hover,.dropzone.dragover{border-color:var(--cyan);background:rgba(0,221,255,.05)}
+.dropzone-icon{font-size:40px;display:block;margin-bottom:8px}
+.dropzone-text{font-family:var(--mono);color:var(--text-dim);font-size:13px}
+.dropzone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cam-btns{display:flex;gap:8px;margin-top:12px}
+.cam-btn,.gal-btn{flex:1;font-family:var(--mono);font-size:14px;padding:18px 10px;border:2px solid var(--cyan);background:rgba(0,221,255,.08);color:var(--cyan);cursor:pointer;text-align:center;transition:all .3s}
+.cam-btn:active,.gal-btn:active{background:rgba(0,221,255,.2)}
+.cam-btn .bi,.gal-btn .bi{display:block;font-size:28px;margin-bottom:4px}
+.exif-result{display:none}
+.exif-preview{max-width:160px;max-height:160px;object-fit:contain;border:1px solid var(--border);margin-bottom:12px}
+.exif-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+.exif-item{background:var(--bg);border:1px solid var(--border);padding:10px 12px}
+.exif-label{font-family:var(--mono);font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:2px}
+.exif-value{font-family:var(--mono);font-size:14px;color:var(--cyan);word-break:break-all}
+.exif-value.danger{color:var(--red)}
+.exif-map{width:100%;height:240px;border:1px solid var(--border);margin-bottom:12px}
+.exif-warn{background:rgba(255,51,102,.1);border:1px solid var(--red);padding:14px;font-size:13px;line-height:1.7;color:var(--red)}
+
+/* ===== 3. PHISHING ===== */
+.quiz-prog{font-family:var(--mono);font-size:12px;color:var(--text-dim);text-align:center;margin-bottom:14px}
+.quiz-score{font-family:var(--mono);text-align:center;margin-bottom:16px}
+.quiz-score .c{color:var(--green)}.quiz-score .w{color:var(--red)}
+.quiz-q{text-align:center;margin-bottom:20px}
+.quiz-q h3{font-size:15px;color:var(--text);margin-bottom:6px}
+.quiz-q p{font-size:13px;color:var(--text-dim)}
+.url-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.url-opt{display:block;width:100%;text-align:left;font-family:var(--mono);font-size:12px;padding:14px 12px;background:var(--bg);border:2px solid var(--border);color:var(--cyan);cursor:pointer;transition:all .2s;word-break:break-all;min-height:50px}
+.url-opt:active:not(:disabled){border-color:var(--cyan);background:rgba(0,221,255,.05)}
+.url-opt.ok{border-color:var(--green)!important;background:rgba(0,255,136,.1)!important;color:var(--green)!important}
+.url-opt.ng{border-color:var(--red)!important;background:rgba(255,51,102,.1)!important;color:var(--red)!important}
+.quiz-exp{background:var(--surface2);border-left:3px solid var(--orange);padding:14px;margin-bottom:14px;font-size:13px;line-height:1.8;display:none}
+.quiz-next{font-family:var(--mono);font-size:14px;padding:14px 24px;background:var(--green);color:var(--bg);border:none;cursor:pointer;display:none;margin:0 auto;min-height:48px}
+.quiz-final{text-align:center;padding:24px;display:none}
+.quiz-final h3{font-family:var(--mono);font-size:24px;margin-bottom:10px}
+.quiz-final p{color:var(--text-dim);line-height:1.8;font-size:13px}
+.quiz-restart{font-family:var(--mono);padding:14px 24px;background:var(--cyan);color:var(--bg);border:none;cursor:pointer;margin-top:14px;min-height:48px}
+
+/* ===== 4. WIFI ===== */
+.wifi-sel{text-align:center;margin-bottom:16px}
+.wifi-sel select{font-family:var(--mono);font-size:14px;padding:12px 16px;background:var(--bg);border:1px solid var(--border);color:var(--cyan);outline:none;width:100%;margin-bottom:10px}
+.wifi-start{font-family:var(--mono);font-size:15px;padding:16px;background:var(--red);color:#fff;border:none;cursor:pointer;width:100%;text-transform:uppercase;letter-spacing:2px;min-height:52px}
+.pkt-stream{background:#000;border:1px solid var(--border);padding:10px;font-family:var(--mono);font-size:9px;height:280px;overflow-y:auto;margin-bottom:14px}
+.pkt-stream::-webkit-scrollbar{width:3px}.pkt-stream::-webkit-scrollbar-thumb{background:var(--border)}
+.pkt{margin-bottom:3px;padding:3px 6px;border-left:2px solid transparent;animation:pktIn .3s ease}
+@keyframes pktIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.pkt .ts{color:var(--text-dim)}.pkt .proto{color:var(--cyan);font-weight:bold}.pkt .src{color:#888}.pkt .data{color:var(--text)}
+.pkt.danger{border-left-color:var(--red);background:rgba(255,51,102,.08)}.pkt.danger .data{color:var(--red);font-weight:bold}
+.wifi-warn{background:rgba(255,51,102,.1);border:1px solid var(--red);padding:16px;text-align:center;margin-top:12px;display:none}
+.wifi-warn h4{color:var(--red);font-family:var(--mono);margin-bottom:6px}.wifi-warn p{font-size:13px;color:var(--text-dim);line-height:1.8}
+
+/* ===== 5. RANSOMWARE OVERLAY ===== */
+.ransom-overlay{display:none;position:fixed;inset:0;z-index:10000;background:#0a0000}
+.ransom-overlay.active{display:block}
+.ransom-scroll{position:absolute;inset:0;bottom:56px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;background:radial-gradient(ellipse at center,#1a0000 0%,#000 70%)}
+.ransom-content{max-width:500px;margin:0 auto;text-align:center}
+.ransom-skull{font-size:40px}
+.ransom-title{font-family:'Creepster',var(--mono);font-size:clamp(20px,5vw,36px);color:#ff0000;text-shadow:0 0 20px rgba(255,0,0,.5);margin:6px 0;letter-spacing:2px;animation:flicker 2s infinite}
+.ransom-msg{font-family:var(--mono);font-size:12px;color:#ff6666;line-height:1.6;margin-bottom:8px}
+.ransom-timer{font-family:var(--mono);font-size:clamp(28px,6vw,48px);color:#ff0000;text-shadow:0 0 15px rgba(255,0,0,.5);margin:8px 0;letter-spacing:2px}
+.ransom-btc{font-family:var(--mono);font-size:11px;color:#ffaa00;background:rgba(255,170,0,.1);border:1px solid #ffaa00;padding:8px;margin-bottom:10px;word-break:break-all}
+.ransom-files{font-family:var(--mono);font-size:8px;color:#ff4444;text-align:left;max-height:60px;overflow:hidden;margin-bottom:8px;padding:4px 6px;background:rgba(255,0,0,.05);border:1px solid #330000}
+.ransom-files .rf{animation:encryptLine .3s ease}
+@keyframes encryptLine{from{opacity:0;color:#00ff88}to{opacity:1;color:#ff4444}}
+.ransom-detail-toggle{font-family:var(--mono);font-size:10px;color:#664444;text-decoration:underline;cursor:pointer;margin:6px 0;display:inline-block}
+.ransom-detail{display:none;font-family:var(--mono);font-size:9px;color:#664444;text-align:left;padding:8px;border-top:1px solid #221111;margin-top:6px}
+.ransom-fixed-btn{position:absolute;bottom:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:center;background:#0a0000;border-top:1px solid #331111;z-index:5}
+.ransom-fixed-btn button{font-family:var(--mono);font-size:14px;padding:12px 32px;background:rgba(255,68,68,.15);border:2px solid #ff4444;color:#ff4444;cursor:pointer}
+.ransom-fixed-btn button:active{background:#ff4444;color:#000}
+@keyframes skullPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 20px #ff0000)}50%{transform:scale(1.05);filter:drop-shadow(0 0 40px #ff0000)}}
+.ransom-title{font-family:'Creepster',var(--mono);font-size:clamp(28px,7vw,52px);color:#ff0000;text-shadow:0 0 30px rgba(255,0,0,.5);margin:16px 0;letter-spacing:4px;animation:flicker 2s infinite}
+
+/* ===== 6. DARK WEB MARKETPLACE ===== */
+.darkweb-overlay{display:none;position:fixed;inset:0;z-index:9999;background:#0a0a0a;overflow-y:auto;padding:20px;cursor:default}
+.darkweb-overlay.active{display:block}
+.dw-header{text-align:center;padding:20px 0;border-bottom:1px solid #222}
+.dw-header h2{font-family:var(--mono);color:#ff4444;font-size:clamp(18px,4vw,28px);letter-spacing:2px}
+.dw-header p{color:#666;font-size:12px;font-family:var(--mono);margin-top:6px}
+.dw-onion{font-family:var(--mono);font-size:10px;color:#444;text-align:center;margin:8px 0;word-break:break-all}
+.dw-listings{max-width:600px;margin:20px auto}
+.dw-item{background:#111;border:1px solid #222;padding:16px;margin-bottom:12px;position:relative}
+.dw-item::after{content:'IN STOCK';position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:9px;color:#00ff88;background:rgba(0,255,136,.1);padding:2px 8px;border:1px solid #00ff88}
+.dw-item-title{font-family:var(--mono);font-size:14px;color:#ff6666;margin-bottom:6px}
+.dw-item-detail{font-family:var(--mono);font-size:11px;color:#888;line-height:1.8;margin-bottom:8px}
+.dw-item-detail .leaked{color:#ff4444;font-weight:bold}
+.dw-price{font-family:var(--mono);font-size:18px;color:#ffaa00}
+.dw-price .btc{font-size:11px;color:#666;margin-left:6px}
+.dw-seller{font-family:var(--mono);font-size:10px;color:#444;margin-top:6px}
+.dw-seller .stars{color:#ffaa00}
+.dw-dismiss{display:block;margin:20px auto;font-family:var(--mono);font-size:14px;padding:14px 32px;background:transparent;border:2px solid #ff4444;color:#ff4444;cursor:pointer}
+.overlay-close-sticky{position:sticky;top:0;z-index:10;text-align:right;padding:0 0 8px 0}
+.overlay-close-sticky button{font-family:var(--mono);font-size:12px;padding:8px 16px;background:rgba(255,68,68,.15);border:1px solid #ff4444;color:#ff4444;cursor:pointer}
+.overlay-close-sticky button:active{background:#ff4444;color:#000}
+
+/* ===== 7. SUMMARY PANEL ===== */
+.summary-overlay{display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.95);overflow-y:auto;padding:20px}
+.summary-overlay.active{display:block}
+.summary-content{max-width:600px;margin:0 auto}
+.summary-header{text-align:center;padding:20px 0;margin-bottom:20px}
+.summary-header h2{font-family:var(--mono);font-size:clamp(18px,4vw,26px);color:var(--red);margin-bottom:8px}
+.summary-header p{color:var(--text-dim);font-size:13px}
+.summary-card{background:var(--surface);border:1px solid var(--border);padding:16px;margin-bottom:12px}
+.summary-card h4{font-family:var(--mono);font-size:13px;color:var(--red);margin-bottom:8px}
+.summary-card p{font-size:13px;color:var(--text);line-height:1.8}
+.summary-card .attack{color:var(--orange);font-weight:bold;display:block;margin-top:6px}
+.summary-verdict{text-align:center;padding:24px;background:rgba(255,51,102,.08);border:1px solid var(--red);margin:20px 0}
+.summary-verdict h3{font-family:var(--mono);font-size:20px;color:var(--red);margin-bottom:8px}
+.summary-verdict p{font-size:13px;color:var(--text-dim);line-height:1.8}
+.summary-dismiss{display:block;margin:20px auto;font-family:var(--mono);font-size:14px;padding:14px 32px;background:var(--green);color:var(--bg);border:none;cursor:pointer;min-height:48px}
+
+/* ===== APT NATION STATE ===== */
+.apt-map{position:relative;background:#080c14;border:1px solid var(--border);height:320px;margin-bottom:16px;overflow:hidden}
+.apt-map canvas{width:100%;height:100%}
+.apt-log{background:#000;border:1px solid var(--border);padding:10px;font-family:var(--mono);font-size:9px;height:200px;overflow-y:auto;margin-bottom:14px}
+.apt-log::-webkit-scrollbar{width:3px}.apt-log::-webkit-scrollbar-thumb{background:var(--border)}
+.apt-entry{margin-bottom:4px;padding:3px 6px;border-left:2px solid transparent;animation:pktIn .3s ease}
+.apt-entry.cn{border-left-color:#ff4444;color:#ff6666}
+.apt-entry.nk{border-left-color:#ffaa00;color:#ffcc44}
+.apt-entry.ru{border-left-color:#8844ff;color:#aa66ff}
+.apt-entry .tag{font-weight:bold;padding:1px 4px;font-size:8px;margin-right:4px}
+.apt-entry .tag.cn{background:rgba(255,0,0,.2);color:#ff4444}
+.apt-entry .tag.nk{background:rgba(255,170,0,.2);color:#ffaa00}
+.apt-entry .tag.ru{background:rgba(136,68,255,.2);color:#8844ff}
+.apt-cards{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+.apt-card{background:var(--surface);border:1px solid var(--border);padding:14px;position:relative}
+.apt-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px}
+.apt-card.cn::before{background:#ff4444}
+.apt-card.nk::before{background:#ffaa00}
+.apt-card.ru::before{background:#8844ff}
+.apt-card h4{font-family:var(--mono);font-size:13px;margin-bottom:6px}
+.apt-card.cn h4{color:#ff4444}.apt-card.nk h4{color:#ffaa00}.apt-card.ru h4{color:#8844ff}
+.apt-card p{font-size:12px;color:var(--text-dim);line-height:1.7}
+.apt-card .target{color:var(--red);font-weight:bold}
+.apt-start{font-family:var(--mono);font-size:15px;padding:16px;background:var(--red);color:#fff;border:none;cursor:pointer;width:100%;text-transform:uppercase;letter-spacing:2px;min-height:52px;margin-bottom:16px}
+.apt-legend{display:flex;gap:16px;justify-content:center;margin-bottom:12px;font-family:var(--mono);font-size:11px}
+.apt-legend span::before{content:'●';margin-right:4px}
+.apt-legend .cn{color:#ff4444}.apt-legend .nk{color:#ffaa00}.apt-legend .ru{color:#8844ff}
+@keyframes missileTrail{0%{opacity:1;stroke-dashoffset:100}100%{opacity:0;stroke-dashoffset:0}}
+
+/* ===== SHADOW IT ===== */
+.shadow-checklist{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.shadow-item{background:var(--bg);border:1px solid var(--border);padding:14px 16px;cursor:pointer;transition:all .3s;display:flex;align-items:flex-start;gap:10px;user-select:none}
+.shadow-item:active{background:rgba(255,51,102,.05)}
+.shadow-item.checked{border-color:var(--red);background:rgba(255,51,102,.08)}
+.shadow-item.checked .si-box{background:var(--red);border-color:var(--red)}
+.shadow-item.checked .si-box::after{content:'✓';color:#fff;font-size:12px}
+.si-box{width:22px;height:22px;min-width:22px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all .3s;margin-top:1px}
+.si-text{font-size:13px;line-height:1.6}
+.si-text .risk{display:block;font-family:var(--mono);font-size:10px;color:var(--red);margin-top:2px}
+.shadow-result{display:none;text-align:center;padding:20px}
+.shadow-level{font-family:var(--mono);font-size:clamp(24px,5vw,36px);margin-bottom:12px}
+.shadow-detail{font-size:13px;color:var(--text-dim);line-height:2;text-align:left}
+.shadow-detail .leak{color:var(--red);font-weight:bold}
+.shadow-btn{font-family:var(--mono);font-size:15px;padding:16px;background:var(--red);color:#fff;border:none;cursor:pointer;width:100%;min-height:52px;margin-top:12px}
+
+/* ===== PIX REVOLUTION ===== */
+.phone-frame{max-width:320px;margin:0 auto 16px;background:#000;border:3px solid #333;border-radius:24px;padding:8px;position:relative;overflow:hidden}
+.phone-screen{background:#fff;border-radius:16px;min-height:400px;position:relative;overflow:hidden}
+.phone-statusbar{background:#1a1a2e;color:#fff;font-family:var(--mono);font-size:10px;padding:6px 12px;display:flex;justify-content:space-between}
+.pix-step{display:none;padding:16px;animation:fadeIn .4s ease}
+.pix-step.active{display:block}
+.pix-app-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px}
+.pix-app{text-align:center;cursor:pointer;transition:transform .2s}
+.pix-app:active{transform:scale(.9)}
+.pix-app-icon{width:50px;height:50px;border-radius:12px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.pix-app-name{font-size:10px;color:#333}
+.pix-permission{background:#f5f5f5;border-radius:12px;padding:16px;margin:12px;text-align:center}
+.pix-permission h4{font-size:14px;color:#333;margin-bottom:8px}
+.pix-permission p{font-size:12px;color:#666;line-height:1.6;margin-bottom:12px}
+.pix-allow{background:#4CAF50;color:#fff;border:none;padding:10px 24px;border-radius:20px;font-size:13px;cursor:pointer;margin:4px}
+.pix-deny{background:#eee;color:#666;border:none;padding:10px 24px;border-radius:20px;font-size:13px;cursor:pointer;margin:4px}
+.pix-overlay-screen{position:absolute;inset:0;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;animation:fadeIn .3s}
+.pix-overlay-screen .spinner{width:30px;height:30px;border:3px solid #333;border-top-color:#4CAF50;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pix-overlay-screen p{color:#aaa;font-size:13px;margin-top:12px}
+.pix-hack-reveal{position:absolute;inset:0;background:#000;z-index:10;padding:12px;font-family:var(--mono);font-size:10px;color:var(--green);overflow-y:auto;display:none}
+.pix-hack-reveal.active{display:block}
+.pix-hack-reveal .hl{color:var(--red);font-weight:bold}
+.pix-control{text-align:center;margin-top:12px}
+.pix-next{font-family:var(--mono);font-size:14px;padding:12px 24px;background:var(--cyan);color:var(--bg);border:none;cursor:pointer;min-height:44px}
+.pix-warn{background:rgba(255,51,102,.1);border:1px solid var(--red);padding:14px;font-size:13px;line-height:1.8;color:var(--red);margin-top:16px}
+.pix-mode-btn{font-family:var(--mono);font-size:12px;padding:12px 8px;background:var(--surface);color:var(--text-dim);border:1px solid var(--border);cursor:pointer;transition:all .3s;text-align:center;width:100%;line-height:1.5}
+.pix-mode-btn.active{color:var(--bg);background:var(--red);border-color:var(--red)}
+.pix-mode-btn:hover:not(.active){border-color:var(--red);color:var(--red)}
+.bio-defense-line{flex:1;background:var(--bg);border:1px solid var(--border);padding:10px;text-align:center;min-width:0}
+.bio-dot-green{display:inline-block;width:10px;height:10px;border-radius:50%;background:#00ff00;box-shadow:0 0 8px #00ff00;animation:blink 1s infinite;vertical-align:middle;margin:0 2px}
+.bio-dot-orange{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff8800;box-shadow:0 0 8px #ff8800;animation:blink 1.2s infinite;vertical-align:middle;margin:0 2px}
+.bio-scenario-btn{background:var(--bg);border:2px solid var(--border);padding:10px 8px;cursor:pointer;text-align:center;font-family:var(--mono);font-size:11px;color:var(--text-dim);transition:all .2s;line-height:1.5;user-select:none}
+.bio-scenario-btn span{font-size:9px;display:block;margin-top:2px;opacity:.7}
+.bio-scenario-btn.active{border-color:var(--red);color:var(--red);background:rgba(255,51,102,.08)}
+.bio-scenario-btn:active{opacity:.7}
+.bio-impact-box{background:#1a0000;border:1px solid #551111;padding:10px 6px;text-align:center;font-size:12px;color:#ff6666;line-height:1.5;opacity:0;transition:all .5s}
+.bio-impact-box strong{display:block;font-size:11px;margin:2px 0}
+.bio-impact-box span{font-size:9px;opacity:.7;display:block}
+.bio-impact-box.lit{opacity:1;border-color:#ff4444;background:rgba(255,51,102,.18);box-shadow:0 0 12px rgba(255,51,102,.3)}
+
+/* Desktop */
+@media(min-width:601px){
+  .tab-nav{display:flex;justify-content:center;gap:4px;grid-template-columns:none;flex-wrap:wrap}
+  .tab-btn{padding:10px 14px;font-size:12px;min-height:auto;border-radius:0}
+  .exif-grid{grid-template-columns:1fr 1fr}
+  .cam-btns .mobile-only{display:none}
+  .apt-cards{grid-template-columns:1fr 1fr 1fr}
+}
+@media(max-width:600px){
+  .dropzone{display:none}
+  .tab-nav{grid-template-columns:repeat(4,1fr)}
+  .tab-btn{font-size:9px;padding:8px 3px;min-height:46px}
+  .tab-btn .ti{display:block;font-size:18px;margin:0 0 2px 0}
+  .phone-frame{max-width:280px}
+  .phone-screen{min-height:350px}
+}
+</style>
+</head>
+<body>
+
+<div class="threat-ticker">
+  <div class="ticker-track">
+    <span>🚨 03/23 職員のSNS投稿で複数病院が謝罪 — 電子カルテ画面がInstagramに流出</span><span class="sep">|</span>
+    <span>🚨 03/21 「The Gentlemen」がメディカ出版・海外医療機器企業を同時攻撃 — 医療セクター明確標的</span><span class="sep">|</span>
+    <span>⚠ 03/22 国内中堅病院（西日本）外来停止 — VPN経由ランサムウェア</span><span class="sep">|</span>
+    <span>⚠ 03/19 精密機器メーカー Hunters Int.リークサイト掲載</span><span class="sep">|</span>
+    <span>⚠ 03/15 調剤薬局チェーン 処方箋データ不正アクセス</span><span class="sep">|</span>
+    <span>⚠ 国家関与が疑われるAPT: 4月新年度の組織改編を狙った認証情報窃取が活発化</span><span class="sep">|</span>
+    <span>⚠ 保守業者リモートアクセス用アカウント奪取→院内横展開が最多の侵入経路</span><span class="sep">|</span>
+    <span>⚠ ScreenConnect脆弱性を悪用した医療機関への侵入を複数確認</span><span class="sep">|</span>
+    <span>⚠ Ivanti/Fortinet未更新VPNへの国家関与が疑われるAPTスキャン活発化</span><span class="sep">|</span>
+    <span>🚨 03/23 職員のSNS投稿で複数病院が謝罪 — 電子カルテ画面がInstagramに流出</span><span class="sep">|</span>
+    <span>🚨 03/21 「The Gentlemen」がメディカ出版・海外医療機器企業を同時攻撃 — 医療セクター明確標的</span><span class="sep">|</span>
+    <span>⚠ 03/22 国内中堅病院 外来停止 — VPN経由ランサムウェア</span><span class="sep">|</span>
+    <span>⚠ 03/19 精密機器メーカー Hunters Int.リークサイト掲載</span><span class="sep">|</span>
+    <span>⚠ 03/15 調剤薬局チェーン 処方箋データ不正アクセス</span><span class="sep">|</span>
+    <span>⚠ 国家関与が疑われるAPT: 4月新年度の組織改編などを狙った認証情報窃取が活発化</span><span class="sep">|</span>
+    <span>⚠ 保守業者リモートアクセス用アカウント奪取→院内横展開が最多の侵入経路</span>
+  </div>
+</div>
+
+<div class="header">
+  <p style="font-family:var(--mono);font-size:13px;color:var(--green);margin-bottom:4px;letter-spacing:1px;text-shadow:0 0 20px rgba(0,255,136,.3)"></p>
+  <h1>CYBER SECURITY LAB</h1>
+  <p>あなたの情報は、こんなに簡単に盗まれます</p>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('pw')"><span class="ti">🔓</span>パスワード解析</button>
+  <button class="tab-btn" onclick="showTab('exif')"><span class="ti">📸</span>写真EXIF暴露</button>
+  <button class="tab-btn" onclick="showTab('phish')"><span class="ti">🎣</span>フィッシング</button>
+  <button class="tab-btn" onclick="showTab('wifi')"><span class="ti">📡</span>Wi-Fi盗聴</button>
+  <button class="tab-btn" onclick="showTab('apt')"><span class="ti">🌐</span>APT攻撃</button>
+  <button class="tab-btn" onclick="showTab('shadow')"><span class="ti">👻</span>シャドーIT</button>
+  <button class="tab-btn" onclick="showTab('pix')"><span class="ti">📱</span>スマホ乗取</button>
+</nav>
+
+<!-- 1. PASSWORD -->
+<div id="p-pw" class="panel active">
+  <div class="ph"><h2>// PASSWORD CRACK SIMULATOR</h2><p>RTX 4090 x8 GPUクラスタの解析速度でパスワードを攻撃<br>NIST SP 800-63B / OWASP / PCI DSS v4.0 / NISC基準で判定<br><span style="color:var(--text-dim);font-size:11px">※ 研修用の概算値です。外部送信なし・ブラウザ内処理のみ</span></p></div>
+  <div class="card">
+    <input type="text" class="pw-input" id="pwInput" placeholder="パスワードを入力..." autocomplete="off">
+    <button class="crack-btn" onclick="crackPW()">▶ 解析開始</button>
+    <div class="crack-result" id="crackResult">
+      <div class="crack-anim" id="crackAnim"></div>
+      <div class="crack-time" id="crackTime"></div>
+      <div class="meter-bar"><div class="meter-fill" id="meter"></div></div>
+      <div class="pw-tips" id="pwTips"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. EXIF -->
+<div id="p-exif" class="panel">
+  <div class="ph"><h2>// PHOTO EXIF EXPOSURE</h2><p>スマホ写真に隠された個人情報を暴きます<br>📷 撮影 or 選択して確認してください</p></div>
+  <div class="card">
+    <div class="dropzone" id="dropzone">
+      <span class="dropzone-icon">📁</span>
+      <div class="dropzone-text">写真をドラッグ＆ドロップ or クリック</div>
+      <input type="file" accept="image/*" id="fileInput" onchange="handleFile(this.files[0])">
+    </div>
+    <div class="cam-btns">
+      <button class="cam-btn" onclick="document.getElementById('camIn').click()"><span class="bi">📷</span>今すぐ撮影<input type="file" accept="image/*" capture="environment" id="camIn" style="display:none" onchange="handleFile(this.files[0])"></button>
+      <button class="gal-btn" onclick="document.getElementById('galIn').click()"><span class="bi">🖼️</span>ライブラリ選択<input type="file" accept="image/*" id="galIn" style="display:none" onchange="handleFile(this.files[0])"></button>
+    </div>
+    <div class="exif-result" id="exifResult">
+      <img id="exifPreview" class="exif-preview" style="display:none">
+      <div class="exif-grid" id="exifGrid"></div>
+      <div id="mapBox" style="display:none"><iframe id="exifMap" class="exif-map" style="border:0"></iframe></div>
+      <div class="exif-warn" id="exifWarn"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. PHISHING -->
+<div id="p-phish" class="panel">
+  <div class="ph"><h2>// PHISHING URL TRAINING</h2><p>URLの見分け方を学びながら体験<br>まず「見分けるコツ」を読んでから挑戦してください</p></div>
+  <div class="card">
+    <div class="quiz-prog" id="qProg"></div>
+    <div class="quiz-score" id="qScore"></div>
+    <div id="qArea">
+      <div id="qLesson" style="background:rgba(0,221,255,.06);border:1px solid rgba(0,221,255,.2);padding:12px;margin-bottom:14px;display:none">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:4px" id="qLessonTitle"></div>
+        <div style="font-size:12px;color:var(--text);line-height:1.8" id="qLessonBody"></div>
+      </div>
+      <div class="quiz-q" id="qQ"></div>
+      <div id="qHighlight" style="font-family:var(--mono);font-size:10px;color:var(--text-dim);text-align:center;margin-bottom:10px;display:none"></div>
+      <div class="url-opts" id="qOpts"></div>
+      <div class="quiz-exp" id="qExp"></div>
+      <button class="quiz-next" id="qNext" onclick="nextQ()">次の問題 →</button>
+    </div>
+    <div class="quiz-final" id="qFinal">
+      <h3 id="fScore"></h3>
+      <p id="fMsg"></p>
+      <button class="quiz-restart" onclick="startQuiz()">もう一度チャレンジ</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. WIFI -->
+<div id="p-wifi" class="panel">
+  <div class="ph"><h2>// WiFi PACKET CAPTURE</h2><p>暗号化なしWi-Fiで、あなたの通信はこう見えている</p></div>
+  <div class="card">
+    <div class="wifi-sel">
+      <select id="wifiSel">
+        <option value="cafe">☕ カフェのフリーWi-Fi</option>
+        <option value="hospital">🏥 院内の未暗号化Wi-Fi</option>
+        <option value="hotel">🏨 ホテルのロビーWi-Fi</option>
+      </select>
+      <button class="wifi-start" onclick="startCapture()">▶ 盗聴開始</button>
+    </div>
+    <div class="pkt-stream" id="pktStream"></div>
+    <div class="wifi-warn" id="wifiWarn"><h4>⚠ これが攻撃者に見えている画面です</h4><p id="wifiMsg"></p></div>
+  </div>
+</div>
+
+<!-- 5. APT NATION STATE -->
+<div id="p-apt" class="panel">
+  <div class="ph"><h2>// APT ATTACK MAP — 国家関与が疑われる攻撃</h2><p>特定の国家の関与が疑われるハッカー集団をはじめ、<br>さまざまな脅威アクターが日本の医療機関を狙っています</p></div>
+
+  <div class="card" style="border-left:3px solid var(--red)">
+    <div class="apt-legend">
+      <span class="cn">APT41 (中国の関与が疑われる)</span>
+      <span class="nk">Lazarus (北朝鮮の関与が疑われる)</span>
+      <span class="ru">LockBit系 (ロシアの関与が疑われる)</span>
+    </div>
+    <div class="apt-map"><canvas id="aptCanvas"></canvas></div>
+    <button class="apt-start" onclick="startAPT()">▶ 攻撃シミュレーション開始</button>
+    <div class="apt-log" id="aptLog"></div>
+  </div>
+
+  <div class="apt-cards">
+    <div class="apt-card cn">
+      <h4>🔴 APT41 / Volt Typhoon（中国の関与が疑われる）</h4>
+      <p>
+        <strong>目的：</strong>長期潜伏・知財窃取・攻撃インフラ構築<br>
+        <strong>手法：</strong>医療系SaaS・APIの脆弱性を突いた偵察型侵入<br>
+        <span class="target">⚠ 4月新年度の組織改編を狙い、新任管理者の不慣れ・引継ぎ漏れにつけ込む認証情報窃取が活発化中</span><br>
+        <strong>特徴：</strong>侵入後は数ヶ月〜数年潜伏。気づいた時にはデータが抜かれた後<br>
+        <span style="font-size:11px;color:var(--text-dim)">※ 他の国家の関与が疑われるグループも同様の手法を用いる場合があります</span>
+      </p>
+    </div>
+    <div class="apt-card nk">
+      <h4>🟡 Lazarus / Andariel（北朝鮮の関与が疑われる）</h4>
+      <p>
+        <strong>目的：</strong>外貨獲得が疑われる<br>
+        <strong>手法：</strong>医療研究機関の技術情報窃取＋中規模病院への仮想通貨身代金要求<br>
+        <span class="target">⚠ 脆弱なPCを起点に提携銀行・暗号資産へのアクセスを試行。身代金交渉も高度化</span><br>
+        <strong>特徴：</strong>300人規模の病院が最も狙われやすい（セキュリティ投資が薄い）
+      </p>
+    </div>
+    <div class="apt-card ru">
+      <h4>🟣 LockBit派生 / RaaS連合（ロシアの関与が疑われる）</h4>
+      <p>
+        <strong>目的：</strong>短期的な金銭奪取<br>
+        <strong>手法：</strong>RaaS（Ransomware as a Service）モデルで攻撃を自動化・大量展開<br>
+        <span class="target">⚠ 医療機関を「人道的配慮なし」のターゲットとして継続。人命を盾にした身代金交渉</span><br>
+        <strong>特徴：</strong>The Gentlemen等がBYOVDでセキュリティソフトを無効化してから展開<br>
+        <span style="font-size:11px;color:var(--text-dim)">※ 国家の直接関与か民間犯罪集団かの境界は曖昧であり、複数の国にまたがる場合もあります</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="card" style="border-left:3px solid var(--orange);background:rgba(255,136,0,.05)">
+    <h4 style="font-family:var(--mono);color:var(--orange);margin-bottom:8px">⚠ なぜ病院が狙われるのか？</h4>
+    <p style="font-size:13px;line-height:2;color:var(--text)">
+      <strong style="color:var(--red)">① 人命を盾にできる</strong> — システム停止＝診療停止。身代金を払わざるを得ない圧力<br>
+      <strong style="color:var(--red)">② 保守VPNが「最弱の鎖」</strong> — ベンダー任せの管理外VPNが院内全体への侵入口<br>
+      <strong style="color:var(--red)">③ セキュリティ投資が薄い</strong> — 国立大学の3分の1以下の予算で同等の防御を求められる<br>
+      <strong style="color:var(--red)">④ 個人情報の価値が高い</strong> — 医療情報はクレカ情報の10〜20倍の闇市場価格
+    </p>
+  </div>
+</div>
+
+<!-- 6. SHADOW IT -->
+<div id="p-shadow" class="panel">
+  <div class="ph"><h2>// SHADOW IT DIAGNOSIS</h2><p>組織が把握していないデバイスやサービスの利用。<br>あなたの日常行動をチェックしてください</p></div>
+
+  <div class="card">
+    <div class="shadow-checklist" id="shadowList">
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="high" data-leak="個人クラウド上の患者データ・業務ファイル">
+        <div class="si-box"></div>
+        <div class="si-text">個人のGoogleドライブやiCloudに業務データを保存したことがある<span class="risk">→ 公開設定の不備で外部流出するリスク</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="critical" data-leak="電子カルテ画面の写真（患者名・ID・処方内容含む）">
+        <div class="si-box"></div>
+        <div class="si-text">私物スマホで電子カルテや業務画面を撮影したことがある<span class="risk">→ 写真が自動でクラウドにバックアップされ漏洩</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="high" data-leak="患者情報を含むチャット履歴">
+        <div class="si-box"></div>
+        <div class="si-text">個人のLINEやメールで業務連絡・患者情報をやりとりしたことがある<span class="risk">→ アカウント乗っ取りで全履歴が流出</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="critical" data-leak="USBメモリ内の患者リスト・研究データ">
+        <div class="si-box"></div>
+        <div class="si-text">私物USBメモリで患者データや業務ファイルを持ち出したことがある<span class="risk">→ 紛失・盗難で全データが流出</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="medium" data-leak="無許可アプリ内に保存された認証情報">
+        <div class="si-box"></div>
+        <div class="si-text">IT部門の許可なくアプリやクラウドサービスを業務で使ったことがある<span class="risk">→ セキュリティ審査なしのサービスから情報流出</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="medium" data-leak="院内Wi-Fi認証情報・業務システムのID">
+        <div class="si-box"></div>
+        <div class="si-text">院内Wi-Fiのパスワードを退職者や外部の人に教えたことがある<span class="risk">→ 退職後も院内ネットワークにアクセス可能</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="high" data-leak="個人端末経由の院内ネットワーク侵入経路">
+        <div class="si-box"></div>
+        <div class="si-text">私物スマホやPCを院内ネットワークに接続したことがある<span class="risk">→ マルウェア感染端末が院内に侵入する踏み台に</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="high" data-leak="ChatGPT等に入力された患者情報・業務機密">
+        <div class="si-box"></div>
+        <div class="si-text">ChatGPT等の生成AIに患者情報や業務内容を入力したことがある<span class="risk">→ 入力データが学習に使用され外部に残留するリスク</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="critical" data-leak="SNS投稿された電子カルテ画面・院内写真（患者名・処方内容が写り込み）">
+        <div class="si-box"></div>
+        <div class="si-text">院内で撮った写真や電子カルテ画面をSNS（Instagram・TikTok等）に投稿したことがある<span class="risk">→ 2026年3月、実際に複数の病院が職員のSNS投稿で謝罪に追い込まれた</span></div>
+      </div>
+      <div class="shadow-item" onclick="toggleShadow(this)" data-risk="critical" data-leak="SNS動画内の患者情報・院内機密情報（背景に写り込んだ電子カルテ・患者・業務内容）">
+        <div class="si-box"></div>
+        <div class="si-text">勤務中・院内での自撮りや動画をSNSに投稿したことがある（背景に患者・カルテ・業務情報が写り込み）<span class="risk">→ 本人に悪意がなくても、背景から患者情報が特定され病院全体の信用が失墜する</span></div>
+      </div>
+    </div>
+    <button class="shadow-btn" onclick="diagnoseShadow()">▶ シャドーIT診断を実行</button>
+    <div class="shadow-result" id="shadowResult">
+      <div class="shadow-level" id="shadowLevel"></div>
+      <div class="shadow-detail" id="shadowDetail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. SMARTPHONE HIJACK / BIOMETRIC PHISHING -->
+<div id="p-pix" class="panel">
+  <div class="ph"><h2>// NEXT-GEN PHISHING DEMO</h2><p>盗まれるのは、パスワードではありません。<br>あなたの「顔」と「声」を狙う次世代フィッシングを体験</p></div>
+
+  <!-- Mode selector -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+    <button class="pix-mode-btn active" id="modeBtnBio" onclick="setPixMode('bio')">🧬 生体情報窃取型<br><span style="font-size:10px;font-weight:normal;opacity:.8">顔・声フィッシング</span></button>
+    <button class="pix-mode-btn" id="modeBtnBank" onclick="setPixMode('bank')">🏦 送金乗っ取り型<br><span style="font-size:10px;font-weight:normal;opacity:.8">オーバーレイ攻撃</span></button>
+    <button class="pix-mode-btn" id="modeBtnPivot" onclick="setPixMode('pivot')">🏥 踏み台攻撃型<br><span style="font-size:10px;font-weight:normal;opacity:.8">院内ネット侵入</span></button>
+  </div>
+
+  <!-- ===== BIO MODE ===== -->
+  <div id="pixBioMode">
+
+    <!-- Intro card with scenario selector -->
+    <div class="card" id="bioConcept">
+      <h4 style="font-family:var(--mono);color:var(--red);font-size:13px;margin-bottom:12px">⚠ 今の攻撃者が狙うのは「パスワード」ではない</h4>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px">
+        <tr>
+          <th style="padding:7px 8px;border:1px solid var(--border);color:var(--text-dim);font-size:10px;text-align:left"></th>
+          <th style="padding:7px 8px;border:1px solid var(--border);color:var(--text-dim);font-size:11px;text-align:center">昔の詐欺</th>
+          <th style="padding:7px 8px;border:1px solid var(--border);color:var(--red);font-size:11px;text-align:center">今の詐欺</th>
+        </tr>
+        <tr>
+          <td style="padding:7px 8px;border:1px solid var(--border);color:var(--text);font-weight:bold;font-size:11px">狙われるもの</td>
+          <td style="padding:7px 8px;border:1px solid var(--border);color:var(--text-dim);font-size:11px;text-align:center">カード・暗証番号</td>
+          <td style="padding:7px 8px;border:1px solid var(--border);color:var(--red);font-size:11px;text-align:center">顔・声<br><span style="font-size:10px">（人間である証明）</span></td>
+        </tr>
+        <tr>
+          <td style="padding:7px 8px;border:1px solid var(--border);color:var(--text);font-weight:bold;font-size:11px">リスク</td>
+          <td style="padding:7px 8px;border:1px solid var(--border);color:var(--text-dim);font-size:11px;text-align:center">一時的な金銭被害</td>
+          <td style="padding:7px 8px;border:1px solid var(--border);color:var(--red);font-size:11px;text-align:center">永遠のなりすまし<br>ディープフェイク</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 8px;border:1px solid var(--border);color:var(--text);font-weight:bold;font-size:11px">取り返し</td>
+          <td style="padding:7px 8px;border:1px solid var(--border);color:var(--text-dim);font-size:11px;text-align:center">可能<br>（カードを止める）</td>
+          <td style="padding:7px 8px;border:1px solid var(--border);background:rgba(255,51,102,.12);font-size:12px;text-align:center"><strong style="color:var(--red)">不可能（ゼロ）</strong></td>
+        </tr>
+      </table>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:8px">▶ 体験するシナリオを選んでください：</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <div class="bio-scenario-btn active" id="scen-instagram" onclick="setBioScenario('instagram',this)">📷 Instagram<br><span>アカウント凍結解除</span></div>
+        <div class="bio-scenario-btn" id="scen-tiktok" onclick="setBioScenario('tiktok',this)">🎵 TikTok<br><span>フォロワー無料増加</span></div>
+        <div class="bio-scenario-btn" id="scen-line" onclick="setBioScenario('line',this)">💬 LINE<br><span>本人確認が必要</span></div>
+        <div class="bio-scenario-btn" id="scen-game" onclick="setBioScenario('game',this)">🎮 ゲームアプリ<br><span>限定アイテムをゲット</span></div>
+      </div>
+      <button style="width:100%;font-family:var(--mono);font-size:14px;padding:16px;background:var(--red);color:#fff;border:none;cursor:pointer;letter-spacing:2px" onclick="startBioDemo()">▶ 体験を開始する</button>
+    </div>
+
+    <!-- Phone simulation -->
+    <div id="bioPhone" style="display:none">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-statusbar">
+            <span>9:41</span>
+            <span style="display:flex;align-items:center;gap:3px">📶 🔋 87%</span>
+          </div>
+
+          <!-- Step1: Fake site (scenario-dependent) -->
+          <div class="pix-step active" id="bioStep1">
+            <div id="bioScenarioContent"></div>
+          </div>
+
+          <!-- Step2: 違和感チェック（第1の防衛線）-->
+          <div class="pix-step" id="bioStep2">
+            <div style="background:white;padding:12px">
+              <div style="font-family:monospace;font-size:10px;color:#e65100;font-weight:bold;margin-bottom:6px;padding:4px 8px;background:#fff3e0;border-left:3px solid #ff8800">第1の防衛線</div>
+              <div style="font-size:13px;font-weight:bold;color:#222;margin-bottom:10px;line-height:1.4">「なぜ今、カメラが必要か？」<br>を疑う。</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;padding:10px;background:#f5f5f5;border-radius:8px">
+                <div style="text-align:center">
+                  <div style="font-size:24px">🎁</div>
+                  <div style="font-size:9px;color:#666;margin-top:2px">単なるログイン<br>報酬の受け取り</div>
+                </div>
+                <div style="font-size:20px;color:#d00;font-weight:bold">?!</div>
+                <div style="text-align:center">
+                  <div style="font-size:24px">📷</div>
+                  <div style="font-size:9px;color:#d00;margin-top:2px;font-weight:bold">カメラ・マイクの<br>フルアクセス要求</div>
+                </div>
+              </div>
+              <div style="background:#ffebee;border-left:3px solid #ef5350;padding:10px;font-size:11px;color:#b71c1c;line-height:1.7;margin-bottom:12px">
+                単なるログインやキャンペーン応募で、カメラ撮影を求められることは<strong>通常絶対にありません。</strong><br>
+                行動と要求の<strong>不一致（違和感）</strong>が最初のアラームです。
+              </div>
+              <button style="width:100%;background:#ff8800;color:#fff;border:none;padding:10px;font-size:12px;font-weight:bold;border-radius:6px;cursor:pointer" onclick="bioNext(3)">違和感に気づいた → 次へ：許可ポップアップ確認 →</button>
+            </div>
+          </div>
+
+          <!-- Step3: Camera permission popup + URL check（第2の防衛線）-->
+          <div class="pix-step" id="bioStep3">
+            <div style="background:#f1f3f4;padding:5px 8px;font-family:monospace;font-size:10px;color:#555;border-bottom:1px solid #ddd">
+              🌐 https://www.<span id="bioFakeUrlSpan" style="background:#ff0;color:#d00;font-weight:bold;padding:0 1px">rn</span><span id="bioAfterFakeUrl">stagram.com</span>
+            </div>
+            <div style="background:white;padding:12px">
+              <div style="font-family:monospace;font-size:10px;color:#1565c0;font-weight:bold;margin-bottom:6px;padding:4px 8px;background:#e3f2fd;border-left:3px solid #1976d2">第2の防衛線</div>
+              <div style="font-size:11px;color:#333;text-align:center;margin-bottom:8px">ポップアップが出たら、URLを睨みつける</div>
+              <div style="background:#fff;border:1px solid #ccc;border-radius:10px;padding:14px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.12);margin-bottom:10px">
+                <div style="font-size:22px;margin-bottom:6px">📷🎤</div>
+                <div style="font-size:11px;color:#555;margin-bottom:10px;line-height:1.5">
+                  <strong id="bioDomainLabel">rnstagram.com</strong> が<br>カメラとマイクへの<br>アクセスを求めています
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button style="flex:1;background:#f0f0f0;color:#444;border:none;padding:10px;border-radius:20px;font-size:12px;cursor:pointer" onclick="bioDeny()">ブロック</button>
+                  <button style="flex:1;background:#1a73e8;color:#fff;border:none;padding:10px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer" onclick="bioAllow()">許可</button>
+                </div>
+              </div>
+              <div style="background:#e8f4f8;border-radius:6px;padding:8px;font-size:10px;color:#1565c0;line-height:1.6">
+                💡 本物の<strong id="bioRealDomainLabel">Instagram</strong>は <strong id="bioRealUrl">instagram.com</strong><br>
+                <span id="bioUrlExplain">「rn」は「m」に見えますが別の2文字です</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step4: OS indicator dots（第3の防衛線・最後の砦）-->
+          <div class="pix-step" id="bioStep4">
+            <div style="background:#1a1a2e;padding:7px 12px;display:flex;justify-content:space-between;align-items:center">
+              <span style="color:#fff;font-size:10px">9:41</span>
+              <div style="display:flex;align-items:center;gap:4px">
+                <span class="bio-dot-green"></span>
+                <span class="bio-dot-orange"></span>
+                <span style="color:#fff;font-size:9px">📶🔋</span>
+              </div>
+            </div>
+            <div style="background:white;padding:14px">
+              <div style="font-family:monospace;font-size:10px;color:#2e7d32;font-weight:bold;margin-bottom:6px;padding:4px 8px;background:#e8f5e9;border-left:3px solid #4caf50">第3の防衛線（最後の砦）</div>
+              <div style="font-size:12px;font-weight:bold;color:#222;margin-bottom:10px">「光る点」は監視のサイン</div>
+              <div style="text-align:center;font-size:11px;color:#aaa;margin:16px 0">カメラを起動しています...</div>
+              <div style="background:#ffebee;border:1px solid #ef9a9a;border-radius:6px;padding:10px;font-size:10px;color:#b71c1c;line-height:1.7;margin-bottom:12px">
+                ⚠ 画面右上の点を見てください：<br>
+                <span class="bio-dot-green"></span> <strong>緑</strong>＝カメラ起動中 &nbsp;
+                <span class="bio-dot-orange"></span> <strong>オレンジ</strong>＝マイク起動中<br>
+                何も操作していないのに点灯したら、<br><strong>即座にブラウザを閉じてください。</strong>
+              </div>
+              <button style="width:100%;font-family:var(--mono);font-size:11px;padding:10px;background:var(--red);color:#fff;border:none;cursor:pointer" onclick="bioReveal()">▶ 盗まれたデータを見る</button>
+            </div>
+          </div>
+
+          <!-- Step5: Terminal reveal -->
+          <div class="pix-step" id="bioStep5">
+            <div style="background:#000;padding:10px;font-family:var(--mono);font-size:9px;color:var(--green);min-height:360px;overflow-y:auto" id="bioRevealTerminal"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ② 4-data simultaneous impact visualization -->
+      <div id="bioImpactVis" style="display:none;margin-top:12px">
+        <div style="background:#0a0000;border:1px solid #ff3333;padding:16px">
+          <div style="font-family:var(--mono);color:#ff4444;font-size:12px;font-weight:bold;text-align:center;margin-bottom:14px">
+            ⚡「許可」ボタン1回で — 全て同時に送信完了
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:300px;margin:0 auto 12px">
+            <div class="bio-impact-box" id="impBox1">📷<br><strong>顔写真・動画</strong><br><span>静止画5枚</span></div>
+            <div class="bio-impact-box" id="impBox2">🎤<br><strong>あなたの声</strong><br><span>音声8秒分</span></div>
+            <div class="bio-impact-box" id="impBox3">📍<br><strong>現在地・自宅</strong><br><span>GPS座標</span></div>
+            <div class="bio-impact-box" id="impBox4">⚙️<br><strong>デバイス情報</strong><br><span>機種・連絡先183件</span></div>
+          </div>
+          <div style="text-align:center;font-family:var(--mono);font-size:11px;color:#ff8800;margin-bottom:10px">
+            → Telegram Bot APIで攻撃者スマホへ直送<br>
+            <span style="color:#666;font-size:10px">サーバーを経由しないため追跡困難</span>
+          </div>
+          <div style="background:rgba(255,51,102,.1);border:1px solid var(--red);padding:10px;font-size:11px;color:var(--text-dim);line-height:1.9">
+            <strong style="color:var(--red)">この4つが攻撃者の手に渡ると：</strong><br>
+            • eKYC（オンライン本人確認）を突破 → あなた名義で借金<br>
+            • 顔＋声でディープフェイク動画を生成 → 家族・上司へ詐欺電話<br>
+            • <strong>パスワードは変えられます。でも顔は一生変えられません。</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls after reveal -->
+      <div id="bioControl" style="display:none;text-align:center;margin-top:12px">
+        <button class="pix-next" onclick="bioRestart()">🔄 もう一度体験</button>
+      </div>
+
+      <!-- Deny congratulations -->
+      <div id="bioDenyCard" style="display:none;margin-top:12px">
+        <div class="card" style="border-left-color:var(--green)">
+          <h4 style="font-family:var(--mono);color:var(--green);font-size:13px;margin-bottom:8px">✓ 正解！ URLに気づいて拒否できました</h4>
+          <p style="font-size:12px;color:var(--text-dim);line-height:1.8">
+            多くの人が無意識に「許可」を押してしまいます。<br>では「許可した場合」に何が起きるか確認しましょう。
+          </p>
+          <button style="font-family:var(--mono);font-size:12px;padding:12px;background:var(--red);color:#fff;border:none;cursor:pointer;width:100%;margin-top:10px" onclick="bioAllow()">▶ 許可した場合の被害を見る</button>
+        </div>
+      </div>
+
+      <!-- 3 Defense lines & recovery -->
+      <div id="bioDefenseBlock" style="display:none;margin-top:12px">
+        <div class="card" style="border-left-color:var(--cyan)">
+          <h4 style="font-family:var(--mono);color:var(--cyan);font-size:12px;margin-bottom:10px">🛡 あなたを守る「3つの防衛ライン」</h4>
+          <div style="display:flex;gap:6px;margin-bottom:12px">
+            <div class="bio-defense-line">
+              <div style="font-family:var(--mono);font-size:16px;color:var(--orange);margin-bottom:4px">1</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--orange);margin-bottom:4px">違和感</div>
+              <div style="font-size:10px;color:var(--text-dim);line-height:1.5">「なぜ今<br>カメラが必要か？」を疑う</div>
+            </div>
+            <div class="bio-defense-line">
+              <div style="font-family:var(--mono);font-size:16px;color:var(--orange);margin-bottom:4px">2</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--orange);margin-bottom:4px">URLを確認</div>
+              <div style="font-size:10px;color:var(--text-dim);line-height:1.5">許可ポップアップが出たらURLを睨む</div>
+            </div>
+            <div class="bio-defense-line">
+              <div style="font-family:var(--mono);font-size:16px;color:var(--orange);margin-bottom:4px">3</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--orange);margin-bottom:4px">OSのサイン</div>
+              <div style="font-size:10px;color:var(--text-dim);line-height:1.5"><span class="bio-dot-green"></span>緑=カメラ<br><span class="bio-dot-orange"></span>橙=マイク</div>
+            </div>
+          </div>
+          <div style="background:rgba(255,51,102,.08);border:1px solid var(--red);padding:12px;font-size:12px;color:var(--text);line-height:1.9">
+            <strong style="color:var(--red)">万が一「許可」を押してしまったら：</strong><br>
+            ① パニックにならず、まずブラウザのタブを即座に閉じる<br>
+            ② スマホの「設定」→ ブラウザの「カメラ・マイク権限」を強制的にオフ<br>
+            <strong style="color:var(--cyan)">繋がった状態を物理的に断ち切るのが最優先です</strong>
+          </div>
+        </div>
+        <div class="card" style="margin-top:0;border-left-color:var(--orange)">
+          <h4 style="font-family:var(--mono);color:var(--orange);font-size:12px;margin-bottom:8px">⚠ 病院スタッフへの特別注意</h4>
+          <p style="font-size:12px;color:var(--text-dim);line-height:1.8">
+            盗まれた「顔と声」はAIによってディープフェイク動画に変換され、家族・同僚・上司への詐欺に悪用されます。<br>
+            <strong style="color:var(--red)">パスワードは変えられます。でも、あなたの「顔」は一生変えられません。</strong>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== PIVOT MODE (standalone) ===== -->
+  <div id="pixPivotMode" style="display:none">
+
+    <div style="font-family:var(--mono);font-size:10px;color:var(--red);text-align:center;letter-spacing:2px;margin-bottom:12px;padding:8px;border:1px solid var(--red);background:rgba(255,51,102,.06)">
+      ⚠ 踏み台攻撃（ラテラルムーブメント）シミュレーター
+    </div>
+
+    <!-- Concept -->
+    <div class="card" style="margin-bottom:12px">
+      <h4 style="font-family:var(--mono);color:var(--orange);font-size:13px;margin-bottom:8px">📱 スマホが「入口」になる2つのパターン</h4>
+      <p style="font-size:12px;color:var(--text);line-height:1.9;margin-bottom:10px">
+        攻撃者にとってスマホ乗っ取りは<strong style="color:var(--red)">「目的」ではなく「入口」</strong>です。<br>
+        院内システムへの侵入経路は<strong>Wi-Fi接続</strong>だけではありません。<br>
+        <strong style="color:var(--orange)">支給端末に私物SIMを挿す</strong>だけで、外部と内部を繋ぐ回路が生まれます。
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px">
+        <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.2);padding:10px;line-height:1.8">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--green);margin-bottom:4px">✓ 外部からの攻撃</div>
+          ファイアウォールで<br><strong>ブロック可能</strong>
+        </div>
+        <div style="background:rgba(255,51,102,.08);border:1px solid var(--red);padding:10px;line-height:1.8">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--red);margin-bottom:4px">✗ 内側からの攻撃</div>
+          スマホ経由で<br><strong style="color:var(--red)">素通り・検知困難</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenario selector -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <button class="bio-scenario-btn active" id="pivotScenWifi" onclick="setPivotScenario('wifi',this)">
+        🔌 野良デバイス型<br><span>医局・病棟の勝手持ち込み機器</span>
+      </button>
+      <button class="bio-scenario-btn" id="pivotScenSim" onclick="setPivotScenario('sim',this)">
+        📶 SIM挿入型（デュアルホーム）<br><span>支給端末に私物SIMを挿入</span>
+      </button>
+    </div>
+
+    <!-- Scenario description -->
+    <div id="pivotScenDesc" style="background:var(--surface2);border:1px solid var(--border);padding:10px;margin-bottom:12px;font-size:11px;color:var(--text);line-height:1.8">
+      <strong style="color:var(--orange)">🔌 野良デバイス型：</strong>
+      「院内Wi-Fiが遅い」「画像を手軽に共有したい」という<strong>利便性</strong>のため、医局・病棟に誰かが持ち込んだルーターやタブレットが院内LANに繋がったまま放置されています。管理台帳にも載っておらず、パスワードは初期値のまま。攻撃者に乗っ取られると院内全体への踏み台になります。
+    </div>
+
+    <!-- Network diagram (swappable) -->
+    <div style="background:#080c14;border:1px solid var(--border);padding:14px;margin-bottom:12px" id="pivotDiagramBox">
+
+      <!-- ROGUE DEVICE diagram (default visible) -->
+      <div id="diagramWifi">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:10px">【野良デバイス型】誰も管理していない機器が院内LANに繋がったまま</div>
+
+        <!-- Shadow IT examples row -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px">
+          <div style="background:#1a1200;border:1px solid var(--orange);padding:6px 5px;text-align:center;min-width:56px;position:relative">
+            <div style="position:absolute;top:-5px;left:50%;transform:translateX(-50%);font-size:7px;background:var(--orange);color:#000;padding:1px 4px;border-radius:2px;white-space:nowrap">管理外</div>
+            <div style="font-size:14px">📡</div>
+            <div style="font-family:var(--mono);font-size:7px;color:var(--orange);margin-top:2px">医局に置かれた<br>野良Wi-Fiルーター</div>
+          </div>
+          <div style="background:#1a1200;border:1px solid var(--orange);padding:6px 5px;text-align:center;min-width:56px;position:relative">
+            <div style="position:absolute;top:-5px;left:50%;transform:translateX(-50%);font-size:7px;background:var(--orange);color:#000;padding:1px 4px;border-radius:2px;white-space:nowrap">管理外</div>
+            <div style="font-size:14px">📱</div>
+            <div style="font-family:var(--mono);font-size:7px;color:var(--orange);margin-top:2px">画像共有用<br>私物タブレット</div>
+          </div>
+          <div style="background:#1a1200;border:1px solid var(--orange);padding:6px 5px;text-align:center;min-width:56px;position:relative">
+            <div style="position:absolute;top:-5px;left:50%;transform:translateX(-50%);font-size:7px;background:var(--orange);color:#000;padding:1px 4px;border-radius:2px;white-space:nowrap">管理外</div>
+            <div style="font-size:14px">💻</div>
+            <div style="font-family:var(--mono);font-size:7px;color:var(--orange);margin-top:2px">研究用に置かれた<br>個人PC・NAS</div>
+          </div>
+          <div style="background:#1a1200;border:1px solid var(--orange);padding:6px 5px;text-align:center;min-width:56px;position:relative">
+            <div style="position:absolute;top:-5px;left:50%;transform:translateX(-50%);font-size:7px;background:var(--orange);color:#000;padding:1px 4px;border-radius:2px;white-space:nowrap">管理外</div>
+            <div style="font-size:14px">📷</div>
+            <div style="font-family:var(--mono);font-size:7px;color:var(--orange);margin-top:2px">診療動画配信用<br>非公認システム</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;font-family:var(--mono);font-size:8px;color:#ff8800;margin-bottom:6px">↓ すべて院内LANに繋がっている（パスワード初期値・未更新のまま）</div>
+
+        <!-- LAN hub -->
+        <div style="display:flex;justify-content:center;margin-bottom:6px">
+          <div id="pivotWifi2" style="background:#0a1a00;border:2px solid var(--orange);padding:8px 20px;text-align:center;transition:all .4s">
+            <div style="font-size:16px">📡</div>
+            <div style="font-family:var(--mono);font-size:7px;color:var(--orange);margin-top:2px">院内LAN（管理外機器が混在）</div>
+          </div>
+        </div>
+
+        <!-- Attacker → rogue device label -->
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+          <div style="background:#1a0000;border:1px solid #ff4444;padding:7px 5px;text-align:center;min-width:56px;flex-shrink:0">
+            <div style="font-size:14px">👤</div>
+            <div style="font-family:var(--mono);font-size:7px;color:#ff4444;margin-top:2px">攻撃者<br>(海外C2)</div>
+          </div>
+          <div style="flex:1;height:2px;background:linear-gradient(90deg,#ff4444,#ff8800);position:relative">
+            <div style="position:absolute;top:-9px;left:30%;font-family:var(--mono);font-size:7px;color:#ff8800;white-space:nowrap">初期PW・脆弱性で野良機器を乗っ取り</div>
+          </div>
+          <div style="background:#1a1a00;border:2px solid #ff8800;padding:7px 5px;text-align:center;min-width:56px;flex-shrink:0;position:relative">
+            <div style="position:absolute;top:-5px;right:-5px;width:10px;height:10px;background:#ff4444;border-radius:50%;animation:blink 0.8s infinite"></div>
+            <div style="font-size:14px">📡</div>
+            <div style="font-family:var(--mono);font-size:7px;color:#ff8800;margin-top:2px">乗っ取られた<br>野良機器</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;font-family:var(--mono);font-size:8px;color:#ff4444;margin-bottom:6px">↓ 野良機器を踏み台に院内LANをスキャン・横展開</div>
+
+        <!-- Target systems -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <div id="pt2-emr" style="background:var(--surface);border:1px solid var(--border);padding:7px 5px;text-align:center;min-width:56px;transition:all .4s">
+            <div style="font-size:14px">🏥</div><div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">電子カルテ<br>(HOPE)</div>
+          </div>
+          <div id="pt2-pacs" style="background:var(--surface);border:1px solid var(--border);padding:7px 5px;text-align:center;min-width:56px;transition:all .4s">
+            <div style="font-size:14px">🖥️</div><div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">PACS<br>(医療画像)</div>
+          </div>
+          <div id="pt2-billing" style="background:var(--surface);border:1px solid var(--border);padding:7px 5px;text-align:center;min-width:56px;transition:all .4s">
+            <div style="font-size:14px">💴</div><div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">医事会計<br>システム</div>
+          </div>
+          <div id="pt2-old" style="background:var(--surface);border:1px solid var(--border);padding:7px 5px;text-align:center;min-width:56px;transition:all .4s;position:relative">
+            <div style="position:absolute;top:-4px;right:-4px;font-size:7px;background:#ff4444;color:#fff;padding:1px 3px;border-radius:2px;font-family:monospace">EOL</div>
+            <div style="font-size:14px">⚠️</div><div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">WinServer<br>2012 R2</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIM diagram (default hidden) -->
+      <div id="diagramSim" style="display:none">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:10px">【SIM挿入型】支給端末がモバイル回線と院内LANに同時接続 = デュアルホーム</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <!-- Attacker ↔ SIM ↔ Hospital device ↔ LAN -->
+          <div style="display:flex;align-items:center;gap:4px">
+            <div style="background:#1a0000;border:1px solid #ff4444;padding:8px 5px;text-align:center;min-width:56px;flex-shrink:0">
+              <div style="font-size:14px">👤</div>
+              <div style="font-family:var(--mono);font-size:7px;color:#ff4444;margin-top:2px">攻撃者<br>(海外C2)</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:2px">
+              <div style="font-family:var(--mono);font-size:7px;color:#ff8800">📶 モバイル回線（私物SIM）</div>
+              <div style="width:100%;height:2px;background:linear-gradient(90deg,#ff4444,#ff8800)"></div>
+            </div>
+            <div style="background:#1a1000;border:2px solid #ff8800;padding:8px 5px;text-align:center;min-width:64px;flex-shrink:0;position:relative">
+              <div style="position:absolute;top:-5px;right:-5px;width:10px;height:10px;background:#ff4444;border-radius:50%;animation:blink 0.8s infinite"></div>
+              <div style="font-size:14px">📱</div>
+              <div style="font-family:var(--mono);font-size:7px;color:#ff8800;margin-top:1px">病院支給端末</div>
+              <div style="font-family:var(--mono);font-size:6px;color:#ff4444">私物SIM挿入済</div>
+              <div style="margin-top:4px;display:flex;justify-content:center;gap:4px">
+                <span style="font-size:8px;background:rgba(255,136,0,.3);padding:1px 3px;border-radius:2px;color:#ff8800">📶SIM</span>
+                <span style="font-size:8px;background:rgba(0,221,255,.2);padding:1px 3px;border-radius:2px;color:var(--cyan)">📡LAN</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:2px">
+              <div style="font-family:var(--mono);font-size:7px;color:var(--cyan)">院内LAN（有線 / Wi-Fi）</div>
+              <div style="width:100%;height:2px;background:linear-gradient(90deg,var(--cyan),#0044ff)"></div>
+            </div>
+            <div style="background:#001a1a;border:2px solid var(--cyan);padding:8px 5px;text-align:center;min-width:56px;flex-shrink:0">
+              <div style="font-size:14px">🏥</div>
+              <div style="font-family:var(--mono);font-size:7px;color:var(--cyan);margin-top:2px">院内<br>システム</div>
+            </div>
+          </div>
+          <!-- FW bypass explanation -->
+          <div style="background:rgba(255,51,102,.08);border:1px solid var(--red);padding:8px;font-family:var(--mono);font-size:9px;color:var(--red)">
+            ⚠ ファイアウォールは外部↔院内の境界を守る。<br>
+            しかし支給端末は<strong>内側の正規端末</strong>として扱われるため、<br>
+            SIM経由の外部通信を<strong>そのまま中継してしまう。</strong>
+          </div>
+          <!-- Systems row -->
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+            <div id="pt2s-emr" style="background:var(--surface);border:1px solid var(--border);padding:7px 5px;text-align:center;min-width:56px;transition:all .4s">
+              <div style="font-size:14px">🏥</div><div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">電子カルテ<br>(HOPE)</div>
+            </div>
+            <div id="pt2s-pacs" style="background:var(--surface);border:1px solid var(--border);padding:7px 5px;text-align:center;min-width:56px;transition:all .4s">
+              <div style="font-size:14px">🖥️</div><div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">PACS<br>(医療画像)</div>
+            </div>
+            <div id="pt2s-billing" style="background:var(--surface);border:1px solid var(--border);padding:7px 5px;text-align:center;min-width:56px;transition:all .4s">
+              <div style="font-size:14px">💴</div><div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">医事会計<br>システム</div>
+            </div>
+            <div id="pt2s-vpn" style="background:var(--surface);border:1px solid var(--border);padding:7px 5px;text-align:center;min-width:56px;transition:all .4s">
+              <div style="font-size:14px">🔑</div><div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">VPN<br>認証サーバー</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pivotDiagramBox -->
+
+    <div style="background:#000;border:1px solid var(--border);padding:10px;font-family:var(--mono);font-size:9px;height:180px;overflow-y:auto;margin-bottom:12px" id="pivotLog2"></div>
+
+    <div style="text-align:center;margin-bottom:12px" id="pivotStartBtn2">
+      <button style="font-family:var(--mono);font-size:13px;padding:14px;background:var(--red);color:#fff;border:none;cursor:pointer;letter-spacing:2px;width:100%" onclick="runPivotAttack2()">
+        ▶ 踏み台攻撃を実行（シミュレーション）
+      </button>
+    </div>
+
+    <div id="pivotOutcome2" style="display:none">
+      <div style="background:rgba(255,0,0,.08);border:2px solid var(--red);padding:14px;margin-bottom:12px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--red);font-weight:bold;margin-bottom:10px">💀 院内システム侵害 — 被害サマリー</div>
+        <div style="font-size:12px;color:var(--text);line-height:2" id="pivotOutcomeDetail">
+          <span style="color:#ff4444">■</span> 電子カルテ：患者<strong style="color:var(--red)"> 31,408名分</strong>の個人情報・病歴にアクセス<br>
+          <span style="color:#ff4444">■</span> PACS：医療画像データを窃取・ランサムウェアで暗号化<br>
+          <span style="color:#ff4444">■</span> 医事会計：請求データ改ざん<br>
+          <span style="color:#ff4444">■</span> WinServer 2012 R2：CVE悪用で<strong style="color:var(--red)">ランサムウェア展開の起点</strong>に
+        </div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);padding:12px;margin-bottom:12px">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:8px">🔗 攻撃の連鎖（キルチェーン）</div>
+        <div style="font-size:11px;color:var(--text);line-height:2" id="pivotKillchain">
+          偽SMS <span style="color:var(--orange)">→</span> 偽アプリ <span style="color:var(--orange)">→</span> 権限奪取 <span style="color:var(--orange)">→</span> 院内Wi-Fi接続 <span style="color:var(--orange)">→</span> 内部スキャン <span style="color:var(--orange)">→</span> 横展開 <span style="color:var(--red);font-weight:bold">→ ランサムウェア展開</span>
+        </div>
+      </div>
+      <div style="background:rgba(0,221,255,.06);border:1px solid var(--cyan);padding:12px;font-size:12px;color:var(--text);line-height:1.9" id="pivotTips">
+        <strong style="color:var(--cyan)">💡 対策</strong><br>
+        NDRで院内端末からの異常な外部通信を監視。<br>
+        <strong style="color:var(--red)">根本策：私物端末の院内Wi-Fi接続禁止</strong>を規程に明記。
+      </div>
+      <div style="text-align:center;margin-top:12px">
+        <button class="pix-next" style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font-size:12px" onclick="resetPivot2()">🔄 もう一度</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== BANKING MODE ===== -->
+  <div id="pixBankMode" style="display:none">
+    <div class="card">
+
+      <!-- Attack chain flow bar -->
+      <div style="margin-bottom:12px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--cyan);letter-spacing:1px;margin-bottom:6px">
+          OVERLAY ATTACK + ATS（自動送金システム）— PixRevolution型
+        </div>
+        <div style="display:flex;align-items:center;gap:0;font-family:var(--mono);font-size:8px;overflow-x:auto">
+          <div id="bankFlowStep1" style="flex:1;text-align:center;padding:5px 2px;background:var(--red);color:#fff;min-width:40px;line-height:1.5">①<br>潜伏</div>
+          <div style="color:var(--red);font-size:10px;padding:0 1px">▶</div>
+          <div id="bankFlowStep2" style="flex:1;text-align:center;padding:5px 2px;background:var(--surface);color:var(--text-dim);min-width:40px;line-height:1.5">②<br>監視</div>
+          <div style="color:var(--border);font-size:10px;padding:0 1px">▶</div>
+          <div id="bankFlowStep3" style="flex:1;text-align:center;padding:5px 2px;background:var(--surface);color:var(--text-dim);min-width:40px;line-height:1.5">③<br>すり替え</div>
+          <div style="color:var(--border);font-size:10px;padding:0 1px">▶</div>
+          <div id="bankFlowStep4" style="flex:1;text-align:center;padding:5px 2px;background:var(--surface);color:var(--text-dim);min-width:40px;line-height:1.5">④<br>横取り</div>
+          <div style="color:var(--border);font-size:10px;padding:0 1px">▶</div>
+          <div id="bankFlowStep5" style="flex:1;text-align:center;padding:5px 2px;background:var(--surface);color:var(--text-dim);min-width:40px;line-height:1.5">⑤<br>隠滅</div>
+        </div>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-statusbar"><span>9:41</span><span>📶 🔋 87%</span></div>
+
+          <!-- Step1: SMS → 潜伏フェーズ -->
+          <div class="pix-step active" id="pixStep1">
+            <div style="background:#f1f3f4;padding:8px 10px;font-size:11px;color:#555;border-bottom:1px solid #ddd">💬 メッセージ</div>
+            <div style="padding:10px">
+              <div style="background:#e8e8e8;border-radius:12px 12px 12px 2px;padding:10px 12px;margin-bottom:6px;font-size:11px;color:#222;line-height:1.7">
+                <div style="font-weight:bold;color:#1a237e;margin-bottom:4px;font-size:10px">【富士中央銀行】重要なお知らせ</div>
+                お客様のアカウントで<span style="color:#d00;font-weight:bold">不正ログインの試みを検知</span>しました。<br>
+                口座保護のため、専用セキュリティアプリをインストールして本人確認をお願いします。<br><br>
+                <span style="color:#1a73e8;text-decoration:underline">https://fujichuobank-secure.app/dl</span>
+              </div>
+              <div style="font-size:10px;color:#aaa;margin-bottom:12px">09:38 ✓✓</div>
+              <div style="background:#1a0a00;border:1px solid #ff8800;border-radius:6px;padding:8px;font-size:10px;color:#ff8800;margin-bottom:12px;line-height:1.6">
+                ⚠ <strong>フェーズ①「潜伏」</strong><br>
+                偽アプリをインストールさせてマルウェアを侵入させる。<br>
+                本物の銀行はSMSでアプリインストールを<strong>絶対に誘導しません。</strong>
+              </div>
+              <button style="width:100%;background:#1a237e;color:#fff;border:none;padding:12px;border-radius:8px;font-size:13px;cursor:pointer" onclick="pixNext(2)">
+                🔗 リンクをタップしてインストール
+              </button>
+            </div>
+          </div>
+
+          <!-- Step2: 偽アプリインストール + 権限要求 → 監視フェーズ開始 -->
+          <div class="pix-step" id="pixStep2">
+            <div style="background:#f1f3f4;padding:5px 8px;font-family:monospace;font-size:10px;color:#555;border-bottom:1px solid #ddd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+              🌐 https://fujichuobank-secure.app/dl
+            </div>
+            <div style="background:white;padding:12px">
+              <div style="text-align:center;margin-bottom:10px">
+                <div style="width:48px;height:48px;background:#1a237e;border-radius:12px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:26px">🛡</div>
+                <div style="font-weight:bold;color:#1a237e;font-size:13px">富士中央銀行 セキュリティアプリ</div>
+                <div style="font-size:9px;color:#999">不正アクセスから口座を保護</div>
+              </div>
+              <div style="text-align:left;font-size:11px;color:#333;padding:8px;background:#f9f9f9;border-radius:8px;margin-bottom:10px;line-height:1.8">
+                <span style="color:#d00;font-weight:bold">☑ ユーザー補助機能（アクセシビリティ）</span><br>
+                <span style="font-size:9px;color:#888;padding-left:12px">→ 画面操作の監視・不正検知のため</span><br>
+                <span style="color:#d00;font-weight:bold">☑ 他のアプリの上に表示</span><br>
+                <span style="font-size:9px;color:#888;padding-left:12px">→ 緊急警告を最前面に出すため</span><br>
+                ☑ 通知の読み取り（2段階認証）<br>
+                ☑ ネットワーク通信
+              </div>
+              <div style="background:#0a1a00;border:1px solid #ff8800;border-radius:6px;padding:8px;font-size:10px;color:#ff8800;line-height:1.6;margin-bottom:10px">
+                ⚠ <strong>この2権限の組み合わせが核心</strong><br>
+                「アクセシビリティ」＝ あなたの全操作を読める<br>
+                「他アプリの上に表示」＝ 偽画面を被せられる<br>
+                → <strong>オーバーレイ攻撃が可能になる</strong>
+              </div>
+              <button class="pix-allow" onclick="pixNext(3)" style="width:100%;margin-bottom:6px">すべて許可してインストール</button>
+              <button class="pix-deny" onclick="pixDeny()" style="width:100%">拒否</button>
+            </div>
+          </div>
+
+          <!-- Step3: 監視中 → 本物の銀行アプリを開く -->
+          <div class="pix-step" id="pixStep3">
+            <div style="background:white;padding:10px">
+              <div style="background:#0a1a00;border:1px solid #ff8800;border-radius:6px;padding:8px;font-size:10px;color:#ff8800;line-height:1.6;margin-bottom:10px">
+                ⚠ <strong>フェーズ②「監視」</strong> — マルウェア常駐中<br>
+                インストール後、マルウェアはバックグラウンドで潜伏し、<strong>本物の銀行アプリが起動するのをじっと待ちます。</strong>
+              </div>
+              <div style="font-size:11px;color:#333;font-weight:bold;margin-bottom:8px">ホーム画面</div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:8px;background:#f0f2f5;border-radius:8px;margin-bottom:10px">
+                <div style="text-align:center;font-size:9px;color:#555">
+                  <div style="width:36px;height:36px;background:#1a237e;border-radius:8px;margin:0 auto 3px;display:flex;align-items:center;justify-content:center;font-size:18px">🏦</div>富士中央銀行
+                </div>
+                <div style="text-align:center;font-size:9px;color:#555">
+                  <div style="width:36px;height:36px;background:#e8f5e9;border-radius:8px;margin:0 auto 3px;display:flex;align-items:center;justify-content:center;font-size:18px">📷</div>カメラ
+                </div>
+                <div style="text-align:center;font-size:9px;color:#555">
+                  <div style="width:36px;height:36px;background:#e3f2fd;border-radius:8px;margin:0 auto 3px;display:flex;align-items:center;justify-content:center;font-size:18px">✉️</div>メール
+                </div>
+                <div style="text-align:center;font-size:9px;color:#555;position:relative">
+                  <div style="width:36px;height:36px;background:#1a237e;border-radius:8px;margin:0 auto 3px;display:flex;align-items:center;justify-content:center;font-size:18px">🛡</div>
+                  <span style="font-size:7px;color:#d00">★悪意アプリ</span>
+                  <div style="position:absolute;top:-4px;right:0;width:10px;height:10px;background:#ff4444;border-radius:50%;animation:blink 1s infinite"></div>
+                </div>
+              </div>
+              <div style="font-size:10px;color:#aaa;text-align:center;margin-bottom:10px">↑ 銀行アプリを開いてください（マルウェアが検知します）</div>
+              <button style="width:100%;background:#1a237e;color:#fff;border:none;padding:12px;border-radius:8px;font-size:13px;cursor:pointer" onclick="pixNext(4)">
+                🏦 富士中央銀行アプリを開く
+              </button>
+            </div>
+          </div>
+
+          <!-- Step4: 本物の銀行アプリ（正常に見える）→ 送金 -->
+          <div class="pix-step" id="pixStep4">
+            <div style="background:#1a237e;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">🏦</span>
+              <div>
+                <div style="font-size:13px;font-weight:bold">富士中央銀行</div>
+                <div style="font-size:9px;opacity:.8">オンラインバンキング — 本物のアプリ</div>
+              </div>
+            </div>
+            <div style="padding:14px">
+              <div style="background:#e8f5e9;border-radius:4px;padding:6px 8px;font-size:10px;color:#2e7d32;margin-bottom:10px">
+                ✓ セキュリティ確認済　✓ SSL暗号化通信
+              </div>
+              <div style="font-size:12px;color:#333;font-weight:bold;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #eee">振込情報の確認</div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:12px"><span style="color:#666">振込先</span><span style="color:#222">田中太郎（同僚への立替）</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:12px"><span style="color:#666">口座番号</span><span style="color:#222">普通 1234567</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:18px;font-weight:bold"><span style="color:#666;font-size:12px;align-self:center">振込金額</span><span style="color:#1a237e">¥ 5,500</span></div>
+              <button style="width:100%;background:#1a237e;color:#fff;border:none;padding:12px;font-size:14px;border-radius:8px;cursor:pointer;margin-top:6px" onclick="pixNext(5)">
+                この内容で送金を実行
+              </button>
+              <div style="font-size:9px;color:#bbb;text-align:center;margin-top:6px">
+                ※ 画面の裏でマルウェアが銀行アプリの起動を検知・待機中
+              </div>
+            </div>
+          </div>
+
+          <!-- Step5: オーバーレイ + ATS（分割表示）-->
+          <div class="pix-step" id="pixStep5">
+            <!-- ユーザーが見ている画面 -->
+            <div style="background:#1a237e;color:#fff;padding:6px 10px;font-size:11px;font-weight:bold;display:flex;justify-content:space-between;align-items:center">
+              <span>🏦 富士中央銀行</span>
+              <span style="font-size:9px;opacity:.7">あなたが見ている画面</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;background:#fff;padding:16px;text-align:center;position:relative">
+              <div class="spinner" style="border-color:#1a237e #f0f0f0 #f0f0f0 #f0f0f0;border-top-color:#1a237e;width:28px;height:28px;border-width:3px"></div>
+              <p style="color:#333;font-size:13px;margin-top:12px;font-weight:bold">送金処理中です...</p>
+              <p style="color:#aaa;font-size:10px;margin-top:4px">しばらくお待ちください</p>
+              <!-- Overlay label -->
+              <div style="position:absolute;top:6px;right:6px;background:#ff4444;color:#fff;font-size:8px;font-family:monospace;padding:2px 5px;border-radius:3px">OVERLAY</div>
+            </div>
+            <!-- 裏で起きていること -->
+            <div style="background:#0a0000;border-top:2px solid #ff4444;padding:8px">
+              <div style="font-family:var(--mono);font-size:9px;color:#ff4444;font-weight:bold;margin-bottom:6px">▼ 裏で同時進行中（ATS — 自動送金システム）</div>
+              <div id="atsLog" style="font-family:var(--mono);font-size:9px;color:#ff6666;line-height:1.8"></div>
+            </div>
+          </div>
+
+          <!-- Step6: 送金完了通知（普通に見える）-->
+          <div class="pix-step" id="pixStep6">
+            <div style="background:#1a237e;color:#fff;padding:10px 12px;font-size:13px;font-weight:bold">🏦 富士中央銀行</div>
+            <div style="background:white;padding:16px">
+              <div style="text-align:center;margin-bottom:12px">
+                <div style="font-size:36px;margin-bottom:6px">✅</div>
+                <div style="font-size:16px;font-weight:bold;color:#2e7d32;margin-bottom:4px">送金が完了しました</div>
+                <div style="font-size:10px;color:#aaa">09:41:37</div>
+              </div>
+              <div style="background:#f9f9f9;border-radius:8px;padding:12px;font-size:12px;margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span style="color:#666">振込先</span><span id="revealRecipient" style="color:#222;font-weight:bold">田中太郎</span></div>
+                <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span style="color:#666">口座番号</span><span id="revealAccount" style="color:#222">普通 1234567</span></div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0"><span style="color:#666">振込金額</span><span id="revealAmount" style="color:#1a237e;font-size:18px;font-weight:bold">¥ 5,500</span></div>
+              </div>
+              <div id="revealTruth" style="display:none;background:#ffebee;border:2px solid #ef5350;border-radius:8px;padding:12px;font-size:11px;color:#b71c1c;line-height:1.8;margin-bottom:10px">
+                <strong>⚠ 実際に送金されたのは：</strong><br>
+                振込先: <strong>攻撃者口座（架空口座 9876543）</strong><br>
+                金額: <strong>¥ 550,000（100倍に書き換え）</strong><br><br>
+                <strong>フェーズ⑤「隠滅」完了</strong><br>
+                偽画面が消え、本物の「完了」通知だけが残る。<br>あなたには何も異変がわからない。
+              </div>
+              <button id="revealBtn" style="width:100%;background:var(--red);color:#fff;border:none;padding:11px;font-size:12px;font-family:var(--mono);cursor:pointer" onclick="showRevealTruth()">
+                ▶ 実際に送金された内容を見る
+              </button>
+            </div>
+          </div>
+
+          <!-- Step7: Terminal -->
+          <div class="pix-step" id="pixStep7">
+            <div style="background:#000;padding:10px;font-family:var(--mono);font-size:9px;color:var(--green);min-height:360px;overflow-y:auto" id="pixReveal"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="pix-control" id="pixControl" style="display:none">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+          <button class="pix-next" style="background:var(--red);letter-spacing:1px" onclick="startPivotDemo()">🏥 次の段階へ：院内ネットワーク侵入 →</button>
+          <button class="pix-next" style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font-size:12px" onclick="pixRestart()">🔄 最初から</button>
+        </div>
+      </div>
+      <div class="pix-warn" id="pixWarn" style="display:none"></div>
+
+      <!-- ===== PIVOT ATTACK VISUALIZATION ===== -->
+      <div id="pivotSection" style="display:none;margin-top:16px">
+
+        <div style="font-family:var(--mono);font-size:11px;color:var(--red);text-align:center;letter-spacing:2px;margin-bottom:10px;padding:8px;border:1px solid var(--red);background:rgba(255,51,102,.06)">
+          ⚠ フェーズ⑥：踏み台攻撃（ラテラルムーブメント）
+        </div>
+
+        <!-- Network diagram -->
+        <div style="background:#080c14;border:1px solid var(--border);padding:14px;margin-bottom:12px;position:relative">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:12px">
+            感染スマホが院内Wi-Fiに接続した瞬間、外部と内部の境界が消える
+          </div>
+
+          <!-- Diagram: Internet → Phone → Wi-Fi → Systems -->
+          <div style="display:flex;flex-direction:column;gap:10px">
+
+            <!-- Row 1: Attacker & Phone -->
+            <div style="display:flex;align-items:center;gap:6px">
+              <div style="background:#1a0000;border:1px solid #ff4444;padding:8px 6px;text-align:center;font-size:10px;min-width:64px;flex-shrink:0">
+                <div style="font-size:18px">👤</div>
+                <div style="font-family:var(--mono);font-size:8px;color:#ff4444;margin-top:2px">攻撃者</div>
+                <div style="font-family:var(--mono);font-size:7px;color:#664444">(海外C2)</div>
+              </div>
+              <div style="flex:1;height:2px;background:linear-gradient(90deg,#ff4444,#ff8800);position:relative" id="pivotLine1">
+                <div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:8px;color:#ff8800;white-space:nowrap">遠隔操作・指令送信</div>
+              </div>
+              <div style="background:#1a1a00;border:2px solid #ff8800;padding:8px 6px;text-align:center;font-size:10px;min-width:64px;flex-shrink:0;position:relative">
+                <div style="position:absolute;top:-6px;right:-6px;width:12px;height:12px;background:#ff4444;border-radius:50%;animation:blink 0.8s infinite;font-size:7px;display:flex;align-items:center;justify-content:center;color:#fff">!</div>
+                <div style="font-size:18px">📱</div>
+                <div style="font-family:var(--mono);font-size:8px;color:#ff8800;margin-top:2px">感染スマホ</div>
+                <div style="font-family:var(--mono);font-size:7px;color:#664400">私物端末</div>
+              </div>
+            </div>
+
+            <!-- Row 2: Phone → Wi-Fi arrow -->
+            <div style="display:flex;align-items:center;gap:6px;padding-left:70px">
+              <div style="width:2px;height:20px;background:#ff8800;margin-left:32px"></div>
+              <div style="font-family:var(--mono);font-size:8px;color:#ff8800;margin-left:4px">院内Wi-Fiに接続<br>← この瞬間、境界が消える</div>
+            </div>
+
+            <!-- Row 3: Wi-Fi hub -->
+            <div style="display:flex;justify-content:center">
+              <div style="background:#0a1a00;border:2px solid var(--orange);padding:8px 16px;text-align:center;font-size:10px" id="pivotWifi">
+                <div style="font-size:18px">📡</div>
+                <div style="font-family:var(--mono);font-size:8px;color:var(--orange);margin-top:2px">院内Wi-Fi / LAN</div>
+              </div>
+            </div>
+
+            <!-- Row 4: Systems -->
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center" id="pivotTargets">
+              <div class="pivot-target" id="pt-emr" style="background:var(--surface);border:1px solid var(--border);padding:8px 6px;text-align:center;font-size:10px;min-width:60px;transition:all .4s">
+                <div style="font-size:16px">🏥</div>
+                <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">電子カルテ<br>(HOPE)</div>
+              </div>
+              <div class="pivot-target" id="pt-pacs" style="background:var(--surface);border:1px solid var(--border);padding:8px 6px;text-align:center;font-size:10px;min-width:60px;transition:all .4s">
+                <div style="font-size:16px">🖥️</div>
+                <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">PACS<br>(医療画像)</div>
+              </div>
+              <div class="pivot-target" id="pt-billing" style="background:var(--surface);border:1px solid var(--border);padding:8px 6px;text-align:center;font-size:10px;min-width:60px;transition:all .4s">
+                <div style="font-size:16px">💴</div>
+                <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">医事会計<br>システム</div>
+              </div>
+              <div class="pivot-target" id="pt-old" style="background:var(--surface);border:1px solid var(--border);padding:8px 6px;text-align:center;font-size:10px;min-width:60px;transition:all .4s;position:relative">
+                <div style="position:absolute;top:-4px;right:-4px;font-size:8px;background:#ff4444;color:#fff;padding:1px 3px;border-radius:2px;font-family:monospace">EOL</div>
+                <div style="font-size:16px">⚠️</div>
+                <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:2px">WinServer<br>2012 R2</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Attack log -->
+        <div style="background:#000;border:1px solid var(--border);padding:10px;font-family:var(--mono);font-size:9px;height:180px;overflow-y:auto;margin-bottom:12px" id="pivotLog"></div>
+
+        <!-- Start button -->
+        <div style="text-align:center;margin-bottom:12px" id="pivotStartBtn">
+          <button style="font-family:var(--mono);font-size:13px;padding:14px 24px;background:var(--red);color:#fff;border:none;cursor:pointer;letter-spacing:2px;width:100%" onclick="runPivotAttack()">
+            ▶ 踏み台攻撃を実行（シミュレーション）
+          </button>
+        </div>
+
+        <!-- Outcome panel (shown after attack) -->
+        <div id="pivotOutcome" style="display:none">
+          <div style="background:rgba(255,0,0,.08);border:2px solid var(--red);padding:14px;margin-bottom:12px">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--red);font-weight:bold;margin-bottom:10px">💀 院内システム侵害 — 被害サマリー</div>
+            <div style="font-size:12px;color:var(--text);line-height:2">
+              <span style="color:#ff4444">■</span> 電子カルテ：患者<strong style="color:var(--red)"> 31,408名分</strong>の個人情報・病歴にアクセス<br>
+              <span style="color:#ff4444">■</span> PACS：医療画像データを窃取・ランサムウェアで暗号化<br>
+              <span style="color:#ff4444">■</span> 医事会計：請求データ改ざん<br>
+              <span style="color:#ff4444">■</span> WinServer 2012 R2：CVE悪用で<strong style="color:var(--red)">ランサムウェア展開の起点</strong>に<br>
+            </div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);padding:12px;margin-bottom:12px">
+            <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:8px">🔗 攻撃の連鎖（キルチェーン）</div>
+            <div style="font-size:11px;color:var(--text-dim);line-height:2">
+              偽SMS <span style="color:var(--orange)">→</span> 偽アプリ <span style="color:var(--orange)">→</span> 権限奪取 <span style="color:var(--orange)">→</span> 送金乗っ取り <span style="color:var(--orange)">→</span> 院内Wi-Fi接続 <span style="color:var(--orange)">→</span> 内部スキャン <span style="color:var(--orange)">→</span> 横展開 <span style="color:var(--red);font-weight:bold">→ ランサムウェア展開</span>
+            </div>
+          </div>
+          <div style="background:rgba(0,221,255,.06);border:1px solid var(--cyan);padding:12px;font-size:12px;color:var(--text);line-height:1.9">
+            <strong style="color:var(--cyan)">💡 なぜスマホ1台でここまで起きるのか</strong><br>
+            院内Wi-Fiは「信頼できる内部ネットワーク」として扱われます。<br>
+            感染スマホはその信頼を借りて<strong>ファイアウォールを内側から回避</strong>します。<br>
+            NDRはこの異常な内部通信を検知できますが、<br>
+            <strong style="color:var(--red)">接続そのものを防ぐには「私物端末の院内Wi-Fi接続禁止」が根本策</strong>です。
+          </div>
+          <div style="text-align:center;margin-top:12px">
+            <button class="pix-next" style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font-size:12px" onclick="pixRestart();document.getElementById('pivotSection').style.display='none'">🔄 最初から体験</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card" style="margin-top:16px;border-left-color:var(--orange)">
+        <h4 style="font-family:var(--mono);color:var(--orange);font-size:13px;margin-bottom:8px">⚠ この手口は日本の医療現場でも起きる</h4>
+        <p style="font-size:12px;color:var(--text-dim);line-height:1.8">
+          <strong style="color:var(--red)">私物スマホで院内システムを操作</strong>していませんか？<br>
+          ブラジル発の「PixRevolution」型マルウェアは、日本でも医療・金融機関を標的に拡大中です。<br>
+          「アクセシビリティ権限」＋「他アプリの上に表示」の組み合わせは<strong>オーバーレイ攻撃の合図</strong>です。<br><br>
+          <strong style="color:var(--cyan)">💡 対策：</strong>業務には病院支給端末のみ使用。SMSのリンクからアプリをインストールしない。不審な権限要求は必ず拒否。
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RANSOMWARE OVERLAY ===== -->
+<div class="ransom-overlay" id="ransomOverlay">
+  <div class="ransom-scroll">
+    <div class="ransom-content">
+      <div class="ransom-skull">💀</div>
+      <div class="ransom-title">FILES ENCRYPTED</div>
+      <div class="ransom-msg">
+        電子カルテ・PACS・医事会計が<strong style="color:#ff0000">暗号化</strong>されました
+      </div>
+      <div class="ransom-timer" id="ransomTimer">71:59:58</div>
+      <div class="ransom-btc">
+        💰 要求額: <strong>152億円 (≈ 1,000 BTC)</strong>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:#ff8800;text-align:left;border:1px solid #443300;padding:8px;margin-bottom:8px;background:rgba(255,136,0,.06)">
+        <strong style="color:#ffaa00">🚨 初動対応：</strong><br>
+        <span style="color:#ffcc66">端末の異常を確認</span> — 暗号化画面・ログイン不可・不審な再起動<br>
+        <span style="color:#ffcc66">ネットワークを遮断</span> — LANケーブルを抜く・Wi-Fi/Bluetoothオフ ※拡大防止最優先<br>
+        <span style="color:#ffcc66">電源は切らない</span> — シャットダウン・再起動禁止 ※証跡保全のため<br>
+        <span style="color:#ffcc66">自己判断操作禁止</span> — ウイルススキャン・ファイル削除禁止 ※証跡破壊につながる<br>
+        <span style="color:#ffcc66">医療情報室へ連絡</span><br>
+        <span style="color:#ffcc66">上司に報告</span><br>
+        <span style="color:#ffcc66">周囲へ共有・拡散防止</span> — 近隣PCのLAN抜線を支援・使用停止の貼り紙を掲示<br>
+        <span style="color:#ffcc66">端末に触れない</span> — 調査・復旧はIT-BCP対策本部/CSIRTが担当
+      </div>
+      <div class="ransom-files" id="ransomFiles"></div>
+      <span class="ransom-detail-toggle" onclick="var d=document.getElementById('ransomDetail');d.style.display=d.style.display==='block'?'none':'block'">▼ 攻撃の詳細</span>
+      <div class="ransom-detail" id="ransomDetail">
+        <strong style="color:#ff6666">[ NetRunner v3.1 ]</strong><br>
+        侵入: 保守業者アカウント奪取 → 横展開<br>
+        ①ScreenConnect CVE-2024-1709<br>
+        ②BYOVD Apex One/Defender無効化<br>
+        二重恐喝: リークサイトに患者情報公開<br>
+        <span style="color:#ff8800">3/21 The Gentlemen メディカ出版攻撃</span><br><br>
+        <strong>📊 直近被害:</strong><br>
+        03/22 西日本病院外来停止<br>
+        03/21 メディカ出版<br>
+        03/15 調剤薬局チェーン<br>
+        03/05 健診センター<br>
+        02/28 医療ITベンダー
+      </div>
+      <div style="font-family:var(--mono);font-size:9px;color:#442222;margin-top:8px">⚠ 研修シミュレーションです</div>
+    </div>
+  </div>
+  <div class="ransom-fixed-btn">
+    <button onclick="closeRansom()">✕ シミュレーションを閉じる</button>
+  </div>
+</div>
+
+<!-- ===== DARK WEB OVERLAY ===== -->
+<div class="darkweb-overlay" id="dwOverlay">
+  <div class="overlay-close-sticky"><button onclick="closeDW()">✕ 閉じる</button></div>
+  <div class="dw-header">
+    <h2>🧅 DARK MARKET — 医療情報売買所</h2>
+    <p>Tor Hidden Service — Hunters International リークサイト (模擬)</p>
+  </div>
+  <div class="dw-onion">http://hunters55rdxciehoqzwv7vp...onion/leaks/JP-medical-2026</div>
+  <div style="max-width:600px;margin:12px auto;padding:10px;background:#110808;border:1px solid #331111;font-family:var(--mono);font-size:10px;color:#884444">
+    <strong style="color:#ff4444">⚡ THREAT INTEL — 2026年3月 アクティブな攻撃グループ:</strong><br>
+    <span style="color:#ff6666">NetRunner</span> — 保守用VPN標的・二重恐喝・患者データ窃取<br>
+    <span style="color:#ff6666">Hunters International</span> (Hive後継) — 日本の製造・医療を標的・急拡大中<br>
+    <span style="color:#ff6666">The Gentlemen</span> — <strong>03/21 メディカ出版+海外医療機器を同時攻撃</strong>・BYOVD手法でセキュリティソフト無効化<br>
+    <span style="color:#ff6666">Handala Hack</span> — Intune等の管理基盤を武器化・20万台破壊<br>
+    <span style="color:#888">APT41 (中国の関与が疑われる): 4月新年度の組織改編を狙い認証情報窃取が活発化</span><br>
+    <span style="color:#888">Lazarus (北朝鮮の関与が疑われる): 医療研究機関の技術情報窃取＋中規模病院への仮想通貨身代金要求</span><br>
+    <span style="color:#888">最多侵入経路: 保守業者リモートアクセスアカウント奪取 → 院内横展開</span><br>
+    <span style="color:#555;font-size:9px">※ 国家の関与は各セキュリティ機関の分析に基づく推定であり、他の国・組織が関与している可能性もあります</span>
+  </div>
+  <div class="dw-listings" id="dwListings"></div>
+  <div style="text-align:center;padding:16px;color:#444;font-family:var(--mono);font-size:11px">
+    ⚠ これはセキュリティ研修用のシミュレーションです
+  </div>
+  <button class="dw-dismiss" onclick="closeDW()">✕ 閉じて対策を確認する</button>
+</div>
+
+<!-- ===== SUMMARY OVERLAY ===== -->
+<div class="summary-overlay" id="summaryOverlay">
+  <div class="overlay-close-sticky"><button onclick="closeSummary()">✕ 閉じる</button></div>
+  <div class="summary-content">
+    <div class="summary-header">
+      <h2>🔍 攻撃者が知った あなたの情報</h2>
+      <p>たった数分の体験で、これだけの情報が集まりました</p>
+      <p style="font-family:var(--mono);font-size:10px;color:var(--red);margin-top:8px">※ 2026年3月時点で、以下の攻撃グループが日本の医療機関を積極的に標的としています</p>
+    </div>
+    <div id="summaryCards"></div>
+    <div class="summary-verdict">
+      <h3>⚠ これだけあれば、攻撃は成立します</h3>
+      <p id="summaryVerdict"></p>
+    </div>
+    <button class="summary-dismiss" onclick="closeSummary()">🛡️ 「医療を止めない」— 防衛の決断をする</button>
+  </div>
+</div>
+
+<script>
+// ===== AUDIO (disabled) =====
+function beep() {}
+function alarmBeep() {}
+function dangerBeep() {}
+function encryptBeep() {}
+
+// ===== STATE: collected "intel" =====
+const intel = { password: null, crackTime: null, exif: null, phishScore: null, wifiScenario: null, shadowRisks: [] };
+
+// ===== TAB NAVIGATION =====
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ===== 1. PASSWORD CRACKER =====
+function crackPW() {
+  const pw = document.getElementById('pwInput').value;
+  if (!pw) return;
+  
+  intel.password = pw;
+  const result = document.getElementById('crackResult');
+  const anim = document.getElementById('crackAnim');
+  const timeEl = document.getElementById('crackTime');
+  const meter = document.getElementById('meter');
+  const tips = document.getElementById('pwTips');
+
+  result.style.display = 'block';
+  anim.innerHTML = '';
+  
+  
+  alarmBeep();
+
+  // ===== WORLD-CLASS PASSWORD ANALYSIS ENGINE =====
+  
+  // 1. Common passwords (Top 1000+ from Have I Been Pwned / SecLists + Japanese)
+  const commonEN = ['123456','password','12345678','qwerty','123456789','12345','1234','111111','1234567','dragon','123123','baseball','abc123','football','monkey','letmein','shadow','master','666666','qwertyuiop','123321','mustang','1234567890','michael','654321','superman','1qaz2wsx','7777777','121212','000000','qazwsx','123qwe','killer','trustno1','jordan','jennifer','zxcvbnm','asdfgh','hunter','buster','soccer','harley','batman','andrew','tigger','sunshine','iloveyou','2000','charlie','robert','thomas','hockey','ranger','daniel','starwars','klaster','112233','george','computer','michelle','jessica','pepper','1111','zxcvbn','555555','11111111','131313','freedom','777777','pass','maggie','159753','aaaaaa','ginger','princess','joshua','cheese','amanda','summer','love','ashley','nicole','chelsea','biteme','matthew','access','yankees','987654321','dallas','austin','thunder','taylor','matrix','mobilemail','xxxxxx','welcome','whatever','test','mercedes','phoenix','ferrari','corvette','admin','passw0rd','password1','password123','admin123','root','toor','guest','login','welcome1','changeme','letmein1','master1','abc1234','p@ssw0rd','P@ssw0rd','Passw0rd','Password1','P@ssword1','Admin123','Welcome1','Qwerty123','Abc12345'];
+  const commonJP = ['sakura','fujisan','nihon','tokyo','osaka','kawaii','tanaka','yamada','sato','suzuki','takahashi','honda','nissan','toyota','pokemon','naruto','onepiece','dragonball','samurai','ninja','sumo','wasabi','sushi','ramen','bento','sensei','karate','judo','kendo','sakura2024','sakura2025','sakura2026','hokusoh','hospital','kango','iryo','karte','denshi','byoin','igaku','nms','nichii','password1234','1234abcd','abcd1234','qwerty123','asdf1234','zxcv1234','test1234','admin1234','user1234'];
+  const commonAll = [...commonEN,...commonJP];
+  
+  const pwLower = pw.toLowerCase();
+  const isCommon = commonAll.some(c => c.toLowerCase() === pwLower);
+  
+  // 2. L33t speak decode and check
+  const l33tMap = {'@':'a','4':'a','3':'e','1':'i','!':'i','0':'o','$':'s','5':'s','7':'t','+':'t','8':'b'};
+  let decoded = '';
+  for (const ch of pw.toLowerCase()) decoded += l33tMap[ch] || ch;
+  const isL33tCommon = !isCommon && commonAll.some(c => c.toLowerCase() === decoded);
+  
+  // 3. Keyboard walk detection (comprehensive)
+  const kbRows = ['1234567890-=','qwertyuiop[]','asdfghjkl;\'','zxcvbnm,./','!@#$%^&*()_+'];
+  const kbRowsJP = ['1234567890','qwertyuiop','asdfghjkl','zxcvbnm'];
+  function isKbWalk(s, minLen=4) {
+    const sl = s.toLowerCase();
+    for (const row of [...kbRows,...kbRowsJP]) {
+      for (let i = 0; i <= row.length - minLen; i++) {
+        if (sl.includes(row.substring(i, i + minLen))) return true;
+        const rev = row.substring(i, i + minLen).split('').reverse().join('');
+        if (sl.includes(rev)) return true;
+      }
+    }
+    return false;
+  }
+  const hasKbWalk = isKbWalk(pw);
+  
+  // 4. Date pattern detection
+  const datePatterns = [
+    /^(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/,
+    /^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(19|20)\d{2}$/,
+    /^(19|20)\d{2}$/,
+    /^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}$/,
+  ];
+  const hasDate = datePatterns.some(r => r.test(pw)) || /^(19[5-9]\d|20[0-2]\d)/.test(pw);
+  
+  // 5. Repeated characters
+  const hasRepeat = /(.)\1{2,}/.test(pw);
+  const allSame = /^(.)\1+$/.test(pw);
+  
+  // 6. Sequential (abc, 123, etc.)
+  function hasSequential(s, minLen=3) {
+    const sl = s.toLowerCase();
+    for (let i = 0; i <= sl.length - minLen; i++) {
+      let isSeqUp = true, isSeqDown = true;
+      for (let j = 1; j < minLen; j++) {
+        if (sl.charCodeAt(i+j) !== sl.charCodeAt(i+j-1) + 1) isSeqUp = false;
+        if (sl.charCodeAt(i+j) !== sl.charCodeAt(i+j-1) - 1) isSeqDown = false;
+      }
+      if (isSeqUp || isSeqDown) return true;
+    }
+    return false;
+  }
+  const hasSeq = hasSequential(pw);
+  
+  // 7. Dictionary word detection (basic English + Japanese romanization)
+  const dictWords = ['password','dragon','master','monkey','shadow','sunshine','princess','football','baseball','superman','batman','pokemon','naruto','hospital','security','welcome','freedom','computer','internet','network','server','system','admin','login','access','database','patient','medical','doctor','nurse','health','clinic'];
+  const hasDictWord = dictWords.some(w => pwLower.includes(w));
+  
+  // 8. Character class analysis
+  const hasLower = /[a-z]/.test(pw);
+  const hasUpper = /[A-Z]/.test(pw);
+  const hasDigit = /[0-9]/.test(pw);
+  const hasSpecial = /[^a-zA-Z0-9]/.test(pw);
+  const hasUnicode = /[^\x00-\x7F]/.test(pw);
+  const hasKana = /[\u3040-\u30FF]/.test(pw);
+  const hasKanji = /[\u4E00-\u9FFF]/.test(pw);
+  
+  let charsetSize = 0;
+  if (hasLower) charsetSize += 26;
+  if (hasUpper) charsetSize += 26;
+  if (hasDigit) charsetSize += 10;
+  if (hasSpecial) charsetSize += 33;
+  if (hasKana) charsetSize += 170;
+  if (hasKanji) charsetSize += 3000;
+  if (hasUnicode && !hasKana && !hasKanji) charsetSize += 100;
+  if (charsetSize === 0) charsetSize = 26;
+  
+  // 9. Effective entropy calculation with penalties
+  let rawEntropy = Math.log2(Math.pow(charsetSize, pw.length));
+  let effectiveEntropy = rawEntropy;
+  
+  // Character class analysis for penalties
+  const classCount = [hasLower,hasUpper,hasDigit,hasSpecial].filter(Boolean).length;
+  const isDigitOnly = hasDigit && !hasLower && !hasUpper && !hasSpecial && !hasKana && !hasKanji;
+  const isLowerOnly = hasLower && !hasUpper && !hasDigit && !hasSpecial && !hasKana && !hasKanji;
+  const isSingleClass = classCount <= 1 && !hasKana && !hasKanji;
+  
+  // Dominant class detection: if 80%+ of chars are from one class, it's essentially that class
+  const digitCount = (pw.match(/[0-9]/g)||[]).length;
+  const lowerCount = (pw.match(/[a-z]/g)||[]).length;
+  const upperCount = (pw.match(/[A-Z]/g)||[]).length;
+  const specialCount = (pw.match(/[^a-zA-Z0-9]/g)||[]).length;
+  const dominantRatio = Math.max(digitCount, lowerCount, upperCount, specialCount) / pw.length;
+  const isDominantDigit = digitCount / pw.length >= 0.8;
+  const isDominantSingleClass = dominantRatio >= 0.8;
+  
+  // Appended complexity: user added 1-2 chars of different type ONLY at start or end
+  const minorityCount = pw.length - Math.max(digitCount, lowerCount, upperCount);
+  const edgeMinority = (()=>{
+    if (minorityCount === 0 || minorityCount > 2) return false;
+    // Check if ALL minority chars are in first 2 or last 2 positions
+    const dominant = digitCount >= lowerCount && digitCount >= upperCount ? /[0-9]/ :
+                     lowerCount >= upperCount ? /[a-z]/ : /[A-Z]/;
+    const first2 = pw.slice(0,2);
+    const last2 = pw.slice(-2);
+    const middle = pw.slice(2,-2);
+    const middleMinority = [...middle].filter(c => !dominant.test(c)).length;
+    return middleMinority === 0; // all minority chars are at edges
+  })();
+  const isAppendedComplexity = classCount >= 2 && minorityCount <= 2 && edgeMinority && pw.length >= 8;
+  
+  // Penalty: common password
+  if (isCommon) effectiveEntropy = 0;
+  else if (isL33tCommon) effectiveEntropy = Math.min(effectiveEntropy, 10);
+  // CRITICAL Penalty: digit-only
+  if (isDigitOnly) effectiveEntropy *= 0.12;
+  // Dominant digit (80%+): nearly as bad as digit-only
+  else if (isDominantDigit) effectiveEntropy *= 0.15;
+  // Appended complexity (just 1-2 chars for show)
+  else if (isAppendedComplexity) effectiveEntropy *= 0.2;
+  // Single character class
+  else if (isSingleClass) effectiveEntropy *= 0.2;
+  // Dominant single class (80%+)
+  else if (isDominantSingleClass) effectiveEntropy *= 0.25;
+  // Only 2 character classes
+  else if (classCount === 2) effectiveEntropy *= 0.6;
+  // Penalty: keyboard walk
+  if (hasKbWalk) effectiveEntropy *= 0.4;
+  // Penalty: date
+  if (hasDate) effectiveEntropy *= 0.3;
+  // Penalty: all same char
+  if (allSame) effectiveEntropy = 1;
+  // Penalty: repeated chars
+  else if (hasRepeat) effectiveEntropy *= 0.6;
+  // Penalty: sequential
+  if (hasSeq) effectiveEntropy *= 0.5;
+  // Penalty: dictionary word base
+  if (hasDictWord) effectiveEntropy *= 0.4;
+  // Penalty: short length (NIST says < 8 is unacceptable)
+  if (pw.length < 8) effectiveEntropy *= 0.3;
+  // Bonus: passphrase (spaces or very long)
+  if (pw.includes(' ') && pw.length >= 16) effectiveEntropy *= 1.3;
+  
+  // 10. Crack time — REALISTIC targeted attack modeling
+  const gpuSpeed = 3e11; // RTX 4090 x8: 300B guesses/sec (NTLM)
+  const bcryptSpeed = 1e5;
+  
+  // Attacker strategy: try the DOMINANT charset first, then expand
+  // If 90% digits + 1 letter, attacker runs: digits-only → digits+1pos_alpha → full
+  let attackCombs;
+  if (isCommon) attackCombs = 1;
+  else if (isL33tCommon) attackCombs = 1000;
+  else if (isDigitOnly) attackCombs = Math.pow(10, pw.length);
+  else if (isDominantDigit || isAppendedComplexity) {
+    // Attacker: base charset attack + positional expansion for minority chars
+    // Effectively: 10^(digitPositions) * 36^(otherPositions) * C(len, otherPositions)
+    const mainLen = Math.max(digitCount, lowerCount, upperCount);
+    const extraLen = pw.length - mainLen;
+    attackCombs = Math.pow(10, mainLen) * Math.pow(62, extraLen) * pw.length;
+  }
+  else if (isLowerOnly) attackCombs = Math.pow(26, pw.length);
+  else if (isSingleClass) attackCombs = Math.pow(charsetSize, pw.length);
+  else if (isDominantSingleClass) {
+    const mainLen = Math.max(digitCount, lowerCount, upperCount);
+    const extraLen = pw.length - mainLen;
+    attackCombs = Math.pow(charsetSize/2, mainLen) * Math.pow(95, extraLen) * pw.length;
+  }
+  else attackCombs = Math.pow(charsetSize, pw.length);
+  
+  const dictAttackTime = (hasDictWord || isL33tCommon) ? 10e9 / gpuSpeed : Infinity;
+  const bruteTime = attackCombs / gpuSpeed;
+  let crackSeconds = Math.min(bruteTime, dictAttackTime);
+  if (isCommon) crackSeconds = 0;
+  if (allSame) crackSeconds = 0.001;
+  
+  // Pattern penalties on time (structural weaknesses only - charset penalties already in attackCombs)
+  if (hasKbWalk && crackSeconds > 1) crackSeconds *= 0.001;
+  if (hasDate && crackSeconds > 1) crackSeconds *= 0.0001;
+  if (hasSeq && crackSeconds > 1) crackSeconds *= 0.01;
+  if (hasRepeat && crackSeconds > 1) crackSeconds *= 0.1;
+  // NOTE: digit-only / single-class penalties are NOT applied here
+  // because attackCombs already uses the correct targeted charset size
+
+  // 11. Classification — CEILING-FIRST approach
+  // Step 1: Determine the MAXIMUM allowed classification based on character diversity
+  let maxAllowedCls = 'strong';
+  
+  if (isDigitOnly) maxAllowedCls = 'fast';
+  else if (isDominantDigit) maxAllowedCls = 'fast';
+  else if (isAppendedComplexity) maxAllowedCls = 'fast';
+  else if (isSingleClass) maxAllowedCls = 'fast';
+  else if (isDominantSingleClass) maxAllowedCls = 'medium';
+  else if (classCount === 2 && pw.length < 16) maxAllowedCls = 'medium';
+  if (pw.length < 8) maxAllowedCls = 'instant';
+  if (pw.length >= 8 && pw.length < 12 && maxAllowedCls === 'strong') maxAllowedCls = 'medium';
+  
+  const clsRank = {instant:0,fast:1,medium:2,strong:3};
+  
+  // Step 2: Calculate raw classification from crack time
+  let rawCls;
+  if (isCommon || allSame || crackSeconds < 0.01) rawCls = 'instant';
+  else if (crackSeconds < 3600) rawCls = 'instant';
+  else if (crackSeconds < 86400 * 30) rawCls = 'fast';
+  else if (crackSeconds < 86400 * 365 * 100) rawCls = 'medium';
+  else rawCls = 'strong';
+  
+  // Step 3: Apply ceiling — take the LOWER of raw and max allowed
+  let cls = clsRank[rawCls] <= clsRank[maxAllowedCls] ? rawCls : maxAllowedCls;
+  
+  // Step 4: Generate text AFTER final classification is determined
+  let txt;
+  const ceilingApplied = clsRank[rawCls] > clsRank[maxAllowedCls];
+  
+  if (cls === 'instant') {
+    if (isCommon) txt = '⚡ 即座に突破\n辞書攻撃: 0.001秒以下';
+    else if (allSame) txt = '⚡ 即座に突破\n全文字同一';
+    else if (pw.length < 8) txt = '⚡ NIST不適合\n8文字未満は世界基準で不合格';
+    else if (crackSeconds < 1) txt = '⚡ ' + (crackSeconds*1000).toFixed(0) + 'ミリ秒';
+    else if (crackSeconds < 60) txt = '⚡ ' + crackSeconds.toFixed(1) + '秒';
+    else txt = '⚡ ' + (crackSeconds/60).toFixed(1) + '分';
+  } else if (cls === 'fast') {
+    if (isDigitOnly) txt = '⚠ 数字のみ — 攻撃者が最初に試すパターン';
+    else if (isDominantDigit) txt = '⚠ ほぼ数字 — 1〜2文字足しても攻撃者は見抜く';
+    else if (isAppendedComplexity) txt = '⚠ 見せかけの複雑さ — 末尾に1文字足しただけ';
+    else if (isSingleClass) txt = '⚠ 1種類の文字のみ — 標的型攻撃で短縮';
+    else if (crackSeconds < 86400) txt = '💨 ' + (crackSeconds/3600).toFixed(1) + '時間';
+    else txt = '💨 ' + (crackSeconds/86400).toFixed(0) + '日';
+    if (ceilingApplied) txt += '\n⛔ 文字種の多様性が不足';
+  } else if (cls === 'medium') {
+    if (crackSeconds < 86400*365) txt = '⏱ 約' + (crackSeconds/86400).toFixed(0) + '日';
+    else txt = '⏱ 約' + (crackSeconds/86400/365).toFixed(0) + '年';
+    if (ceilingApplied) txt += '\n⛔ 文字種の多様性不足で降格';
+  } else {
+    if (crackSeconds < 86400*365*1e6) txt = '🛡 約' + (crackSeconds/86400/365).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',') + '年';
+    else txt = '🔒 現実的に解読不可能';
+  }
+  
+  // Step 5: Add specific warnings
+  const warnings = [];
+  if (isCommon) warnings.push('辞書攻撃: Have I Been Pwnedの漏洩リストに掲載');
+  if (isL33tCommon) warnings.push('L33t変換検出: 「'+decoded+'」として辞書攻撃で突破');
+  if (isDigitOnly) warnings.push('数字のみ: 攻撃者はdigit-only攻撃を最優先で実行（電話番号・ID・暗証番号パターン）');
+  else if (isDominantDigit) warnings.push('80%以上が数字: 1〜2文字の英字を足しても攻撃者はdigit+α攻撃で突破');
+  else if (isAppendedComplexity) warnings.push('見せかけの複雑さ: 少数の異種文字を末尾に足しただけでは探索空間はほぼ増えない');
+  else if (isSingleClass) warnings.push('1種類の文字のみ: 標的型charset攻撃で探索空間が激減');
+  if (hasKbWalk) warnings.push('キーボードウォーク検出: パターン攻撃で大幅に短縮');
+  if (hasDate) warnings.push('日付パターン検出: わずか数万通りの試行で突破');
+  if (allSame) warnings.push('全文字同一: 1文字と同等のセキュリティ');
+  if (hasRepeat) warnings.push('連続文字検出: エントロピーが大幅に低下');
+  if (hasSeq) warnings.push('連番パターン検出: パターン攻撃の標的');
+  if (hasDictWord) warnings.push('辞書単語検出: ルールベース攻撃で大幅に短縮');
+  if (warnings.length > 0 && !txt.includes('数字のみ') && !txt.includes('1種類')) txt += '\n⚠ ' + warnings[0];
+
+  // Animation
+  const charPool = 'abcdefghijklmnopqrstuvwxyz0123456789!@#$%';
+  let li = 0;
+  const total = 20;
+  function addLine() {
+    if (li >= total) {
+      const f = document.createElement('div');
+      f.className = 'line found';
+      f.textContent = `[CRACKED] PASSWORD FOUND: ${pw}`;
+      anim.appendChild(f);
+      anim.scrollTop = anim.scrollHeight;
+      dangerBeep();
+      
+      
+      showCrackResult();
+      return;
+    }
+    const l = document.createElement('div');
+    l.className = 'line';
+    let att = '';
+    for (let j = 0; j < pw.length; j++) {
+      att += j < Math.floor(li / total * pw.length) ? pw[j] : charPool[Math.floor(Math.random() * charPool.length)];
+    }
+    l.textContent = `[${String(li*4827+Math.floor(Math.random()*1000)).padStart(8,'0')}] trying: ${att}`;
+    anim.appendChild(l);
+    if (anim.children.length > 7) anim.children[0].style.opacity = '0.15';
+    anim.scrollTop = anim.scrollHeight;
+    beep(300 + li * 40, .03, .1);
+    setTimeout(addLine, 50);
+    li++;
+  }
+  addLine();
+
+  function showCrackResult() {
+    intel.crackTime = txt;
+    timeEl.textContent = txt;
+    timeEl.className = 'crack-time ' + cls;
+
+    // Meter based on effective entropy (80 bits = 100%)
+    let pct = Math.min(100, (effectiveEntropy / 80) * 100);
+    if (isCommon || allSame) pct = 1;
+    meter.style.width = pct + '%';
+    meter.style.background = cls==='instant'?'var(--red)':cls==='fast'?'var(--orange)':cls==='medium'?'var(--yellow)':'var(--green)';
+
+    let h = '';
+    
+    // Attack benchmark context
+    h += '<strong style="color:var(--cyan)">📊 攻撃ベンチマーク (RTX 4090 x8):</strong><br>';
+    h += '<span style="color:var(--text-dim)">NTLM: 3,000億回/秒 | SHA-256: 220億回/秒 | bcrypt: 10万回/秒</span><br>';
+    h += '<span style="color:var(--text-dim);font-size:10px">※ 本ツールの推定時間はNTLMハッシュ前提の概算です。実際の解読時間はハッシュ方式・攻撃者のリソース・辞書の質・攻撃手法(マスク攻撃/Markov連鎖/ルールベース等)により大きく変動します。セキュリティ研修での啓発を目的としており、厳密なパスワード強度評価にはzxcvbn等の専門ライブラリの使用を推奨します。</span><br>';
+    h += '<span style="color:var(--text-dim);font-size:10px">出典: Hashcat benchmark v6.2.6 / NIST SP 800-63B (2024改訂) / OWASP ASVS v4.0 / PCI DSS v4.0</span><br><br>';
+    
+    // NIST/OWASP compliance
+    h += '<strong>🏛 世界基準の適合判定：</strong><br>';
+    // NIST
+    if (pw.length < 8 || isCommon) {
+      h += '<span class="bad">❌ NIST SP 800-63B: 不適合</span>';
+      if (pw.length < 8) h += '（8文字未満）';
+      if (isCommon) h += '（漏洩リストに掲載）';
+      h += '<br>';
+    } else {
+      h += '<span class="good">✓ NIST SP 800-63B: 最低基準適合（8文字以上）</span><br>';
+    }
+    // OWASP
+    if (pw.length < 12) {
+      h += '<span class="bad">❌ OWASP推奨: 不適合（12文字未満）</span><br>';
+    } else if (pw.length < 15) {
+      h += '<span class="good">✓ OWASP推奨: 適合（12文字以上）</span><br>';
+    } else {
+      h += '<span class="good">✓ OWASP推奨: 優秀（15文字以上）</span><br>';
+    }
+    // PCI DSS
+    if (pw.length < 12 || !(hasLower && hasUpper && hasDigit)) {
+      h += '<span class="bad">❌ PCI DSS v4.0: 不適合（12文字+大小英数必須）</span><br>';
+    } else {
+      h += '<span class="good">✓ PCI DSS v4.0: 適合</span><br>';
+    }
+    // Japan NISC
+    if (pw.length < 10) {
+      h += '<span class="bad">❌ NISC(内閣サイバー): 不適合（10文字以上推奨）</span><br>';
+    } else {
+      h += '<span class="good">✓ NISC(内閣サイバー): 適合</span><br>';
+    }
+    
+    h += '<br><strong>🔍 脆弱性分析：</strong><br>';
+    
+    // Detailed findings
+    if (isCommon) h += '<span class="bad">❌ 漏洩パスワードDB (Have I Been Pwned) に掲載 → 0.001秒で突破</span><br>';
+    if (isL33tCommon) h += '<span class="bad">❌ L33t speak変換後「'+decoded+'」が辞書に一致 → 辞書+ルール攻撃で突破</span><br>';
+    if (isDigitOnly) h += '<span class="bad">❌ 数字のみ: 攻撃者はまず0-9のみの総当たりを実行（探索空間: 10^'+pw.length+'）。英数記号混合(95^'+pw.length+')と比べて桁違いに脆弱。電話番号・暗証番号・クレカ番号と同じ構造</span><br>';
+    else if (isDominantDigit) h += '<span class="bad">❌ '+Math.round(digitCount/pw.length*100)+'%が数字: 攻撃者は「数字+少数の英字」パターンを専用辞書で攻撃。1〜2文字の英字追加では探索空間はほぼ増えない</span><br>';
+    else if (isAppendedComplexity) h += '<span class="bad">❌ 見せかけの複雑さ: 全'+pw.length+'文字中、異なる文字種はわずか'+minorityCount+'文字。攻撃者はベース部分を先に解析し、残り'+minorityCount+'文字を総当たり</span><br>';
+    else if (isSingleClass) h += '<span class="bad">❌ 1種類の文字のみ: 攻撃者は文字種別の標的型攻撃を優先実行。探索空間が'+charsetSize+'^'+pw.length+'に限定され、フルcharset(95^'+pw.length+')より桁違いに脆弱</span><br>';
+    else if (isDominantSingleClass) h += '<span class="bad">⚠ '+Math.round(dominantRatio*100)+'%が同一文字種: 攻撃者は主要文字種+位置展開で効率的に攻撃</span><br>';
+    if (hasKbWalk) h += '<span class="bad">❌ キーボードウォークパターン → 専用辞書で即突破</span><br>';
+    if (hasDate) h += '<span class="bad">❌ 日付パターン → 年月日の組合せは数万通りしかない</span><br>';
+    if (allSame) h += '<span class="bad">❌ 全文字同一 → 実質1文字のパスワード</span><br>';
+    else if (hasRepeat) h += '<span class="bad">❌ 3文字以上の繰り返し → エントロピー大幅低下</span><br>';
+    if (hasSeq) h += '<span class="bad">❌ 連番パターン (abc, 123等) → パターン攻撃の対象</span><br>';
+    if (hasDictWord) h += '<span class="bad">❌ 辞書単語を含む → ルールベース攻撃で大幅短縮</span><br>';
+    
+    // Length assessment (strict)
+    if (pw.length < 8) h += '<span class="bad">❌ 長さ: '+pw.length+'文字 — NIST最低基準(8文字)未満。論外。</span><br>';
+    else if (pw.length < 10) h += '<span class="bad">❌ 長さ: '+pw.length+'文字 — NISC基準(10文字)未満</span><br>';
+    else if (pw.length < 12) h += '<span class="bad">⚠ 長さ: '+pw.length+'文字 — OWASP/PCI DSS基準(12文字)未満</span><br>';
+    else if (pw.length < 15) h += '<span class="good">✓ 長さ: '+pw.length+'文字 — 基準適合</span><br>';
+    else h += '<span class="good">✓ 長さ: '+pw.length+'文字 — 優秀</span><br>';
+    
+    // Character class assessment
+    if (isDigitOnly) h += '<span class="bad">❌ 文字種: 数字のみ — 攻撃者がdigit-only攻撃を最優先で実行</span><br>';
+    else if (isDominantDigit) h += '<span class="bad">❌ 文字種: '+Math.round(digitCount/pw.length*100)+'%が数字 — 1〜2文字の英字追加では安全にならない</span><br>';
+    else if (isAppendedComplexity) h += '<span class="bad">❌ 文字種: 異なる文字種がわずか'+minorityCount+'文字 — 見せかけの複雑さ</span><br>';
+    else if (isLowerOnly) h += '<span class="bad">❌ 文字種: 小文字のみ — 26文字の探索空間</span><br>';
+    else if (isSingleClass) h += '<span class="bad">❌ 文字種: 1種類のみ — 標的型charset攻撃の対象</span><br>';
+    else if (isDominantSingleClass) h += '<span class="bad">⚠ 文字種: '+Math.round(dominantRatio*100)+'%が同一種 — 多様性不足</span><br>';
+    else if (classCount < 3) h += '<span class="bad">⚠ 文字種: '+classCount+'/4 — 3種類以上推奨</span><br>';
+    else h += '<span class="good">✓ 文字種: '+classCount+'/4</span><br>';
+    
+    if (hasKana || hasKanji) h += '<span style="color:var(--text-dim)">※ 日本語文字を含む（多くのシステムでは使用不可の場合があります）</span><br>';
+    
+    // Effective entropy
+    h += '<br><span style="color:var(--text-dim)">有効エントロピー: '+effectiveEntropy.toFixed(1)+' bits';
+    if (effectiveEntropy < 28) h += '（極めて危険）';
+    else if (effectiveEntropy < 36) h += '（弱い）';
+    else if (effectiveEntropy < 50) h += '（やや弱い）';
+    else if (effectiveEntropy < 65) h += '（普通）';
+    else if (effectiveEntropy < 80) h += '（強い）';
+    else h += '（非常に強い）';
+    h += '</span><br>';
+    
+    // bcrypt note
+    h += '<span style="color:var(--text-dim)">※ bcryptハッシュの場合: 解読に約'+(attackCombs/bcryptSpeed/86400/365 > 1e15 ? '∞' : (attackCombs/bcryptSpeed/86400/365).toExponential(1))+'年（ただし弱いパスワードは辞書攻撃で突破される）</span><br>';
+    
+    // Recommendation
+    h += '<br><strong style="color:var(--green)">💡 推奨パスワード方針：</strong><br>';
+    h += '<span style="color:var(--text-dim);font-size:10px">NIST SP 800-63B / CIS Password Policy Guide 準拠</span><br>';
+    h += '① <strong>15文字以上</strong>を推奨（最低8文字、最大64文字を許可すべき）<br>';
+    h += '② 推測されにくい構成 — 無関係な単語の組合せや数字を挟んだパスフレーズが有効<br>';
+    h += '③ <strong>定期変更は不要</strong> — 漏洩が判明した場合のみ変更する（NIST推奨）<br>';
+    h += '④ <strong>多要素認証(MFA)</strong>を必ず併用 — パスワード単体は防御線の1つに過ぎない<br>';
+    h += '⑤ パスワードマネージャーで<strong>ランダム生成・管理</strong>を推奨<br>';
+    h += '⑥ 漏洩チェック: <a href="https://haveibeenpwned.com/Passwords" target="_blank" style="color:var(--cyan)">Have I Been Pwned</a> で確認<br>';
+    h += '⑦ 強力なパスワード生成: <a href="https://www.trendmicro.com/ja_jp/forHome/campaign/password-generator.html" target="_blank" style="color:var(--cyan)">トレンドマイクロ パスワード作成ツール</a> を活用';
+    tips.innerHTML = h;
+
+    // Ransomware trigger on weak passwords
+    if (cls === 'instant' || cls === 'fast') {
+      setTimeout(() => triggerRansomware(), 3000);
+    }
+  }
+}
+
+// ===== 2. EXIF =====
+const dz = document.getElementById('dropzone');
+if (dz) {
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+}
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  alarmBeep();
+  
+  const prev = document.getElementById('exifPreview');
+  prev.src = URL.createObjectURL(file);
+  prev.style.display = 'block';
+  document.getElementById('exifResult').style.display = 'block';
+  const grid = document.getElementById('exifGrid');
+  grid.innerHTML = '';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const exif = parseExif(e.target.result);
+    const items = [
+      { label: 'ファイル名', value: file.name },
+      { label: 'サイズ', value: (file.size/1024).toFixed(1)+' KB' },
+      { label: 'タイプ', value: file.type },
+      { label: '更新日', value: new Date(file.lastModified).toLocaleString('ja-JP') },
+    ];
+
+    intel.exif = { fileName: file.name, hasGPS: false, model: null, dateTime: null };
+
+    if (exif) {
+      if (exif.make) items.push({ label: '📱 メーカー', value: exif.make, d: 1 });
+      if (exif.model) { items.push({ label: '📱 機種名', value: exif.model, d: 1 }); intel.exif.model = exif.model; }
+      if (exif.software) items.push({ label: 'ソフトウェア', value: exif.software });
+      if (exif.dateTime) { items.push({ label: '📅 撮影日時', value: exif.dateTime, d: 1 }); intel.exif.dateTime = exif.dateTime; }
+      if (exif.gps) {
+        items.push({ label: '📍 GPS緯度', value: exif.gps.lat.toFixed(6), d: 1 });
+        items.push({ label: '📍 GPS経度', value: exif.gps.lng.toFixed(6), d: 1 });
+        intel.exif.hasGPS = true;
+        intel.exif.lat = exif.gps.lat;
+        intel.exif.lng = exif.gps.lng;
+      }
+    }
+
+    // Animate each item appearing with beep
+    items.forEach((item, i) => {
+      setTimeout(() => {
+        const div = document.createElement('div');
+        div.className = 'exif-item';
+        div.style.animation = 'fadeIn .3s ease';
+        div.innerHTML = `<div class="exif-label">${item.label}</div><div class="exif-value ${item.d ? 'danger' : ''}">${item.value}</div>`;
+        grid.appendChild(div);
+        if (item.d) dangerBeep();
+      }, i * 300);
+    });
+
+    setTimeout(() => {
+      // Map
+      if (exif && exif.gps) {
+        document.getElementById('mapBox').style.display = 'block';
+        document.getElementById('exifMap').src = `https://www.openstreetmap.org/export/embed.html?bbox=${exif.gps.lng-.005},${exif.gps.lat-.003},${exif.gps.lng+.005},${exif.gps.lat+.003}&layer=mapnik&marker=${exif.gps.lat},${exif.gps.lng}`;
+        
+        
+        
+        alarmBeep(); setTimeout(alarmBeep, 400);
+      } else {
+        document.getElementById('mapBox').style.display = 'none';
+      }
+
+      const warn = document.getElementById('exifWarn');
+      let w = [];
+      if (exif && exif.gps) w.push('📍 <strong>GPS座標が検出されました！</strong>撮影場所（自宅・職場）が特定されます');
+      if (exif && exif.model) w.push('📱 <strong>端末が特定可能！</strong>機種情報から個人特定につながります');
+      if (exif && exif.dateTime) w.push('📅 <strong>行動パターン分析可能！</strong>撮影時刻が記録されています');
+      if (w.length) {
+        warn.innerHTML = '<strong>⚠ 以下の個人情報が漏洩します：</strong><br><br>' + w.join('<br><br>') + '<br><br>💡 SNS投稿前に位置情報を削除しましょう';
+        warn.style.borderColor = warn.style.color = 'var(--red)';
+        warn.style.background = 'rgba(255,51,102,.1)';
+      } else {
+        warn.innerHTML = '✓ GPS情報は検出されませんでした';
+        warn.style.borderColor = warn.style.color = 'var(--green)';
+        warn.style.background = 'rgba(0,255,136,.05)';
+      }
+    }, items.length * 300 + 200);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// Minimal EXIF parser
+function parseExif(buf){const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return null;let o=2;while(o<v.byteLength-2){const m=v.getUint16(o);if(m===0xFFE1){return parseExifData(buf,o+4,v.getUint16(o+2)-2)}if((m&0xFF00)!==0xFF00)break;o+=2+v.getUint16(o+2)}return null}
+function parseExifData(buf,start,len){const v=new DataView(buf,start,len);if(String.fromCharCode(v.getUint8(0),v.getUint8(1),v.getUint8(2),v.getUint8(3))!=='Exif')return null;const ts=start+6;const t=new DataView(buf,ts);const le=t.getUint16(0)===0x4949;function g16(o){return t.getUint16(o,le)}function g32(o){return t.getUint32(o,le)}function gStr(o,l){let s='';for(let i=0;i<l;i++){const c=t.getUint8(o+i);if(c===0)break;s+=String.fromCharCode(c)}return s.trim()}function readIFD(off){const tags={};try{const cnt=g16(off);for(let i=0;i<cnt;i++){const eo=off+2+i*12;const tag=g16(eo);const typ=g16(eo+2);const nv=g32(eo+4);let vo=eo+8;if(typ===2&&nv>4)vo=g32(eo+8);if(typ===5&&nv>=1)vo=g32(eo+8);tags[tag]={type:typ,numValues:nv,valOff:vo,raw:g32(eo+8)}}}catch(e){}return tags}function rat(o){return g32(o)/g32(o+4)}function gpsC(tag){const o=tag.valOff;return rat(o)+rat(o+8)/60+rat(o+16)/3600}const r={};try{const i0=readIFD(g32(4));if(i0[0x010F])r.make=gStr(i0[0x010F].type===2&&i0[0x010F].numValues>4?i0[0x010F].valOff:i0[0x010F].valOff,i0[0x010F].numValues);if(i0[0x0110])r.model=gStr(i0[0x0110].type===2&&i0[0x0110].numValues>4?i0[0x0110].valOff:i0[0x0110].valOff,i0[0x0110].numValues);if(i0[0x0131])r.software=gStr(i0[0x0131].numValues>4?i0[0x0131].valOff:i0[0x0131].valOff,i0[0x0131].numValues);if(i0[0x0132])r.dateTime=gStr(i0[0x0132].numValues>4?g32(i0[0x0132].valOff):i0[0x0132].valOff,20);if(i0[0x8769]){const ex=readIFD(i0[0x8769].raw);if(ex[0xA002])r.width=ex[0xA002].raw;if(ex[0xA003])r.height=ex[0xA003].raw;if(ex[0x9003]&&!r.dateTime)r.dateTime=gStr(ex[0x9003].numValues>4?ex[0x9003].valOff:ex[0x9003].valOff,20)}if(i0[0x8825]){const gi=readIFD(i0[0x8825].raw);if(gi[2]&&gi[4]){let lat=gpsC(gi[2]),lng=gpsC(gi[4]);if(gi[1]){const ref=gStr(gi[1].valOff,2);if(ref==='S')lat=-lat}if(gi[3]){const ref=gStr(gi[3].valOff,2);if(ref==='W')lng=-lng}if(lat||lng)r.gps={lat,lng}}}}catch(e){}return Object.keys(r).length?r:null}
+
+// ===== 3. PHISHING QUIZ (EDUCATIONAL) =====
+const quizData=[
+{
+  skill:'STEP 1: ドメインの末尾を見る',
+  lesson:'URLで最も重要なのは<strong style="color:var(--cyan)">ドメインの末尾（.co.jp / .com の直前）</strong>です。<br>例: https://<strong style="color:var(--red)">偽の名前</strong>.evil.com ← 本当のドメインは「evil.com」<br>攻撃者は有名企業名をサブドメインに入れて騙します。',
+  s:'Amazonからの注文確認',
+  c:'「お支払い方法に問題があります。更新してください」',
+  hint:'💡 ドメインの末尾に注目。「amazon」はどこにある？',
+  opts:[
+    {url:'https://amazon-support.security-update.com/payment',real:0},
+    {url:'https://www.amazon.co.jp/gp/css/order-history',real:1}
+  ],
+  exp:'偽URLの本当のドメインは<strong style="color:var(--red)">security-update.com</strong>です。「amazon-support」はサブドメインに過ぎません。<br><br><strong>覚え方：</strong>「.com」「.co.jp」の直前の単語が本当のドメイン名です。'
+},
+{
+  skill:'STEP 2: 1文字の違いを見抜く',
+  lesson:'攻撃者は本物と<strong style="color:var(--cyan)">1文字だけ違う</strong>ドメインを取得します（ホモグラフ攻撃）。<br>例: 「o → 0（ゼロ）」「l（エル）→ I（大文字アイ）」「rn → m」<br>人間の目では見分けがほぼ不可能な場合もあります。',
+  s:'銀行からの緊急メール',
+  c:'「お客様のアカウントに不正アクセスがありました」',
+  hint:'💡 銀行名のスペルを1文字ずつ確認してみてください',
+  opts:[
+    {url:'https://www.mizuhobank.co.jp/verify/account',real:1},
+    {url:'https://www.mizuh0bank.co.jp/verify/account',real:0}
+  ],
+  exp:'偽URLでは「<strong style="color:var(--green)">o</strong>（オー）」が「<strong style="color:var(--red)">0</strong>（ゼロ）」に置き換わっています。<br>mizuh<strong style="color:var(--green)">o</strong>bank → mizuh<strong style="color:var(--red)">0</strong>bank<br><br><strong>対策：</strong>メールのリンクは直接クリックせず、ブックマークや検索から正規サイトへアクセスしましょう。'
+},
+{
+  skill:'STEP 3: 政府機関のドメインを知る',
+  lesson:'日本の<strong style="color:var(--cyan)">政府機関は必ず「.go.jp」</strong>を使います。<br>「.info」「.com」「.org」は政府機関ではありません。<br>同様に大学は「.ac.jp」、企業は「.co.jp」が正規です。',
+  s:'厚生労働省からのお知らせ',
+  c:'「新型感染症に関する重要なお知らせ。詳細はこちら」',
+  hint:'💡 ドメインの末尾は「.go.jp」？ それとも別のもの？',
+  opts:[
+    {url:'https://www.mhlw.go.jp/stf/covid-19/notice.html',real:1},
+    {url:'https://mhlw-go-jp.info/stf/covid-19/notice.html',real:0}
+  ],
+  exp:'偽URLのドメインは「<strong style="color:var(--red)">.info</strong>」です。「mhlw-go-jp」は単なるサブドメインの装飾。<br>日本の政府機関 → <strong style="color:var(--green)">.go.jp</strong><br>日本の大学 → <strong style="color:var(--green)">.ac.jp</strong><br>日本の企業 → <strong style="color:var(--green)">.co.jp</strong>'
+},
+{
+  skill:'STEP 4: フォントで見えない文字の罠',
+  lesson:'「<strong style="color:var(--cyan)">l（小文字エル）</strong>」と「<strong style="color:var(--cyan)">I（大文字アイ）</strong>」はフォントによっては完全に同じに見えます。<br>「rn」と「m」、「cl」と「d」なども要注意。<br>URLを目で見るだけでは防げない場合があります。',
+  s:'Microsoft 365 ログイン画面',
+  c:'「セッションが切れました。再度ログインしてください」',
+  hint:'💡 「online」のスペルを1文字ずつ注意深く見てください',
+  opts:[
+    {url:'https://login.microsoftonIine.com/common/oauth2',real:0},
+    {url:'https://login.microsoftonline.com/common/oauth2',real:1}
+  ],
+  exp:'偽URLは「on<strong style="color:var(--red)">I</strong>ine」（大文字アイ）。本物は「on<strong style="color:var(--green)">l</strong>ine」（小文字エル）。<br><br><strong>対策：</strong>ログイン画面はブックマークか、アプリから直接開く。メールやSMSのリンクからは絶対にログインしない。'
+},
+{
+  skill:'STEP 5: 無料ドメインは危険信号',
+  lesson:'<strong style="color:var(--cyan)">「.duckdns.org」「.herokuapp.com」「.tk」「.ml」</strong>などは誰でも無料で取得できるドメインです。<br>正規の企業や医療機関がこれらを使うことはありません。<br>SMSやメールでこれらのドメインが来たら100%偽物です。',
+  s:'宅配便の再配達通知SMS',
+  c:'「お荷物のお届けにあがりましたが不在でした。再配達はこちら」',
+  hint:'💡 ドメインの末尾を確認。正規企業が無料ドメインを使うことは？',
+  opts:[
+    {url:'https://www.kuronekoyamato.co.jp/redelivery',real:1},
+    {url:'https://kuroneko-yamato.duckdns.org/redelivery',real:0}
+  ],
+  exp:'「<strong style="color:var(--red)">duckdns.org</strong>」は無料のダイナミックDNS。正規企業は独自ドメイン（<strong style="color:var(--green)">.co.jp</strong>）を使用します。<br><br><strong>要注意リスト：</strong>.duckdns.org / .herokuapp.com / .tk / .ml / .cf / .workers.dev'
+},
+{
+  skill:'STEP 6: 院内システムは外部URLにならない',
+  lesson:'<strong style="color:var(--cyan)">院内の電子カルテやシステムのパスワード変更が、外部のクラウドサービス上で行われることはありません。</strong><br>「herokuapp.com」「firebaseapp.com」「vercel.app」等のURLでシステム更新を促すメールは偽物です。',
+  s:'院内システムのアップデート通知',
+  c:'「情報システム部より：セキュリティ更新のためパスワード再設定が必要です」',
+  hint:'💡 院内システムの更新が外部クラウドのURLで来るのは正常？',
+  opts:[
+    {url:'https://emr-update-hospital.herokuapp.com/reset-password',real:0},
+    {url:'https://intra.hospital.ac.jp/emr/security-update',real:1}
+  ],
+  exp:'「<strong style="color:var(--red)">herokuapp.com</strong>」は誰でも無料で使えるクラウド。院内システムの更新は<strong style="color:var(--green)">院内イントラネット（.ac.jp等）</strong>経由です。<br><br><strong>鉄則：</strong>パスワード変更を求めるメールが来たら、メールのリンクは使わず、直接システム管理者に確認してください。'
+},
+{
+  skill:'総合テスト: すべてのスキルを使って判定',
+  lesson:'これまで学んだ6つのスキルを総動員してください：<br>① ドメイン末尾の確認<br>② 1文字の違いを見抜く<br>③ .go.jp / .ac.jp / .co.jp の確認<br>④ 紛らわしい文字の罠<br>⑤ 無料ドメインは危険信号<br>⑥ 院内システムは外部URLにならない',
+  s:'カード会社からの利用確認',
+  c:'「不正利用の疑いがあります。以下から確認してください」',
+  hint:'💡 すべてのスキルを使って判定してみましょう',
+  opts:[
+    {url:'https://www.smbc-card.com/mem/cardinfo/verify',real:1},
+    {url:'https://smbc-card.secure-verify.com/cardinfo',real:0}
+  ],
+  exp:'偽URLの本当のドメインは「<strong style="color:var(--red)">secure-verify.com</strong>」。smbc-cardはサブドメインの装飾です（STEP 1で学んだ技術）。<br><br><strong>最終まとめ：</strong>迷ったらリンクをクリックしない。正規サイトにはブックマークやアプリからアクセスする。これが最強の防御です。'
+},
+];
+let qs={cur:0,ok:0,ng:0,qs:[]};
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function startQuiz(){
+  // NOT shuffled - progressive learning order
+  qs={cur:0,ok:0,ng:0,qs:[...quizData]};
+  document.getElementById('qArea').style.display='block';
+  document.getElementById('qFinal').style.display='none';
+  showQ();
+}
+function showQ(){
+  const q=qs.qs[qs.cur];
+  document.getElementById('qProg').textContent=`STEP ${qs.cur+1} / ${qs.qs.length}`;
+  document.getElementById('qScore').innerHTML=`<span class="c">正解 ${qs.ok}</span> ｜ <span class="w">不正解 ${qs.ng}</span>`;
+  
+  // Show lesson
+  const lessonEl=document.getElementById('qLesson');
+  lessonEl.style.display='block';
+  document.getElementById('qLessonTitle').textContent='📖 '+q.skill;
+  document.getElementById('qLessonBody').innerHTML=q.lesson;
+  
+  // Show question
+  document.getElementById('qQ').innerHTML=`<h3>🎣 ${q.s}</h3><p>${q.c}</p>`;
+  
+  // Show hint
+  const hintEl=document.getElementById('qHighlight');
+  hintEl.style.display='block';
+  hintEl.innerHTML=`<span style="color:var(--orange)">${q.hint}</span><br><span style="color:var(--text-dim)">↓ 本物のURLはどっち？</span>`;
+  
+  const oe=document.getElementById('qOpts');
+  oe.innerHTML='';
+  // Don't shuffle first 3 questions (keep order for learning), shuffle rest
+  const opts = qs.cur < 3 ? [...q.opts] : shuffle(q.opts);
+  opts.forEach(opt=>{
+    const b=document.createElement('button');
+    b.className='url-opt';
+    b.textContent=opt.url;
+    b.onclick=()=>pickA(b,opt.real,q);
+    oe.appendChild(b);
+  });
+  document.getElementById('qExp').style.display='none';
+  document.getElementById('qNext').style.display='none';
+}
+function pickA(btn,isReal,q){
+  document.querySelectorAll('.url-opt').forEach(b=>b.disabled=true);
+  if(isReal){btn.classList.add('ok');qs.ok++;beep(800,.1)}
+  else{btn.classList.add('ng');qs.ng++;dangerBeep();document.querySelectorAll('.url-opt').forEach(b=>{if(!b.classList.contains('ng'))b.classList.add('ok')})}
+  document.getElementById('qScore').innerHTML=`<span class="c">正解 ${qs.ok}</span> ｜ <span class="w">不正解 ${qs.ng}</span>`;
+  const ex=document.getElementById('qExp');
+  ex.innerHTML=`<strong>${isReal?'✅ 正解！':'❌ 不正解！'}</strong><br><br>${q.exp}`;
+  ex.style.display='block';
+  // Hide lesson after answer to save space
+  document.getElementById('qLesson').style.display='none';
+  document.getElementById('qHighlight').style.display='none';
+  if(qs.cur<qs.qs.length-1)document.getElementById('qNext').style.display='block';
+  else setTimeout(showFinal,1500);
+}
+function nextQ(){qs.cur++;showQ()}
+function showFinal(){
+  intel.phishScore=`${qs.ok}/${qs.qs.length}`;
+  document.getElementById('qArea').style.display='none';
+  const f=document.getElementById('qFinal');f.style.display='block';
+  const pct=Math.round(qs.ok/qs.qs.length*100);
+  const t=document.getElementById('fScore');
+  t.textContent=`${qs.ok} / ${qs.qs.length} 正解 (${pct}%)`;
+  t.style.color=pct>=80?'var(--green)':pct>=50?'var(--orange)':'var(--red)';
+  let msg='';
+  if(pct>=80) msg='素晴らしい！学んだスキルをしっかり活用できています。日常でも「ドメイン末尾の確認」を習慣にしてください。';
+  else if(pct>=50) msg='いくつかの手口に引っかかりました。特に間違えた問題のスキルを復習しましょう。迷ったらリンクをクリックしないのが鉄則です。';
+  else msg='多くの手口に騙されてしまいました。でも大丈夫、これは学ぶための体験です。もう一度チャレンジして、6つのスキルを身につけましょう。';
+  msg+='<br><br><strong style="color:var(--green)">🛡 最強の防御法：</strong>メールやSMSのリンクは直接クリックしない。正規サイトにはブックマーク・アプリ・検索からアクセスする。';
+  document.getElementById('fMsg').innerHTML=msg;
+  setTimeout(()=>showDarkWeb(),2000);
+}
+startQuiz();
+
+// ===== 4. WIFI =====
+const wifiData={cafe:{ssid:'CafeFreWiFi',victims:[{name:'田中',ip:'192.168.1.23'},{name:'佐藤',ip:'192.168.1.47'},{name:'鈴木',ip:'192.168.1.88'}],pkts:[{proto:'HTTP',data:'GET /login?user=tanaka_k&pass=sakura2024',d:1,note:'💀 ID・パスワードが丸見え！'},{proto:'DNS',data:'Query: www.amazon.co.jp → 52.119.161.5'},{proto:'HTTP',data:'Cookie: session_id=a8f3bc91e2d4; user_token=eyJhbGci...',d:1,note:'💀 セッション盗取でなりすまし可能！'},{proto:'HTTP',data:'POST /payment card=4532-XXXX-XXXX-7891&cvv=123',d:1,note:'💀 クレカ番号が平文！'},{proto:'HTTP',data:'POST /login email=sato@company.jp&password=P@ssw0rd1',d:1,note:'💀 メアド＆パスワード丸見え！'},{proto:'HTTP',data:'GET /patient/records?id=12345&auth=basic dGFuYWthOm15cGFzcw==',d:1,note:'💀 Base64は暗号化ではない！復号は一瞬'}],msg:'フリーWi-Fiでは通信が傍受可能。HTTP接続のログイン・決済は平文で見えています。<br><br>💡 公衆Wi-Fiではhttps://のみ利用。VPNかモバイル回線で。'},
+hospital:{ssid:'Hospital_Staff_WiFi',victims:[{name:'看護師A',ip:'10.0.10.15'},{name:'医師B',ip:'10.0.10.22'}],pkts:[{proto:'HTTP',data:'GET /emr/patient?id=00123456&name=山田太郎',d:1,note:'💀 患者IDと氏名が平文！'},{proto:'HTTP',data:'POST /order entry=血液検査&patient=佐藤花子&DOB=1985-03-15',d:1,note:'💀 オーダリングに個人情報！'},{proto:'HTTP',data:'Cookie: staff_session=dr.yamamoto; role=physician',d:1,note:'💀 医師セッション漏洩→なりすまし診療可能！'},{proto:'HTTP',data:'POST /prescription drug=モルヒネ10mg&patient_id=00789012',d:1,note:'💀 麻薬処方情報が平文！'},{proto:'HTTP',data:'POST /nursing vitals=BP:180/95,HR:110&note=意識レベル低下',d:1,note:'💀 看護記録が丸見え！'}],msg:'院内Wi-Fiが未暗号化だと、患者情報・処方・職員認証がすべて傍受可能。個人情報保護法・医療法違反に直結します。<br><br>💡 WPA3-Enterprise + 802.1X認証を必須に。電子カルテはTLS暗号化を徹底。'},
+hotel:{ssid:'Hotel_Guest_WiFi',victims:[{name:'出張者A',ip:'172.16.0.55'}],pkts:[{proto:'HTTP',data:'POST /webmail/send to=boss@co.jp&subject=極秘:M&A案件',d:1,note:'💀 機密メールが丸見え！'},{proto:'HTTP',data:'GET /cloud/download?file=決算報告書.xlsx&token=abc123',d:1,note:'💀 社内ファイルURLが傍受された！'},{proto:'HTTP',data:'POST /slack channel=経営会議&text=リストラ対象部署は...',d:1,note:'💀 社内チャットの機密が漏洩！'},{proto:'HTTP',data:'POST /banking/transfer amount=5000000&to=0123456789',d:1,note:'💀 振込情報が平文！'}],msg:'ホテルWi-Fiで業務メールやクラウドにアクセスすると機密情報が漏洩。<br><br>💡 出張時は会社VPN必須。テザリングの方が安全。'}};
+let capInt=null;
+function startCapture(){
+  const sc=wifiData[document.getElementById('wifiSel').value];
+  intel.wifiScenario=document.getElementById('wifiSel').value;
+  const st=document.getElementById('pktStream');
+  st.innerHTML='';
+  if(capInt)clearInterval(capInt);
+  const hd=document.createElement('div');
+  hd.style.cssText='color:var(--green);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);font-size:10px';
+  hd.innerHTML=`<strong>[CAPTURING]</strong> wlan0 | SSID:"${sc.ssid}" | Ch:6<br>Devices: ${sc.victims.map(v=>`${v.name}(${v.ip})`).join(', ')}`;
+  st.appendChild(hd);
+  let pi=0;
+  capInt=setInterval(()=>{
+    if(pi>=sc.pkts.length){clearInterval(capInt);document.getElementById('wifiWarn').style.display='block';document.getElementById('wifiMsg').innerHTML=sc.msg;dangerBeep();return}
+    const p=sc.pkts[pi];
+    const vic=sc.victims[Math.floor(Math.random()*sc.victims.length)];
+    const now=new Date();
+    const ts=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}.${String(now.getMilliseconds()).padStart(3,'0')}`;
+    const d=document.createElement('div');
+    d.className='pkt'+(p.d?' danger':'');
+    d.innerHTML=`<span class="ts">[${ts}]</span> <span class="proto">${p.proto}</span> <span class="src">${vic.ip}</span> → <span class="data">${p.data}</span>`;
+    if(p.note){const n=document.createElement('div');n.style.cssText='color:var(--red);font-weight:bold;padding-left:16px;margin-top:2px;font-size:10px';n.textContent=p.note;d.appendChild(n)}
+    st.appendChild(d);
+    st.scrollTop=st.scrollHeight;
+    if(p.d){dangerBeep();}
+    pi++;
+  },900);
+}
+
+// ===== 5. RANSOMWARE =====
+function triggerRansomware(){
+  const ov=document.getElementById('ransomOverlay');
+  ov.classList.add('active');
+  // Alarm sound
+  let alarmCount=0;
+  const alarmInt=setInterval(()=>{alarmBeep();alarmCount++;if(alarmCount>8)clearInterval(alarmInt)},500);
+
+  // Encrypt files animation
+  const files=['C:\\電子カルテ\\PatientMaster.mdb','C:\\電子カルテ\\OrderEntry\\prescriptions.db','C:\\PACS\\DICOM\\CT_20260315_001.dcm','C:\\PACS\\DICOM\\MRI_series_0042.dcm','C:\\医事会計\\診療報酬_202603.xlsx','C:\\看護支援\\バイタル_3F_ICU.csv','C:\\DWH\\検査結果\\血液_生化学_202603.db','D:\\backup\\EMR_full_20260301.bak','C:\\人事給与\\職員名簿_全職種.xlsx','C:\\地域連携\\紹介状_テンプレート.docx','C:\\栄養科\\食事オーダ.dat','C:\\電子カルテ\\手術記録\\ope_20260324.dat','C:\\放射線治療\\RTPS\\treatment_plans.db','C:\\Intune\\MDM_config_backup.json','C:\\FortiGate\\config_backup_20260320.conf'];
+  const fe=document.getElementById('ransomFiles');
+  fe.innerHTML='';
+  files.forEach((f,i)=>{
+    setTimeout(()=>{
+      const l=document.createElement('div');
+      l.className='rf';
+      l.textContent=`[ENCRYPTING] ${f} ... ██████ LOCKED`;
+      fe.appendChild(l);
+      encryptBeep();
+      fe.scrollTop=fe.scrollHeight;
+    },i*400);
+  });
+
+  // Countdown timer
+  let totalSec=72*3600-2;
+  function updateTimer(){
+    const h=Math.floor(totalSec/3600);
+    const m=Math.floor((totalSec%3600)/60);
+    const s=totalSec%60;
+    document.getElementById('ransomTimer').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    totalSec--;
+  }
+  updateTimer();
+  const timerInt=setInterval(updateTimer,1000);
+  ov.dataset.timerInt=timerInt;
+}
+function closeRansom(){
+  const ov=document.getElementById('ransomOverlay');
+  ov.classList.remove('active');
+  clearInterval(Number(ov.dataset.timerInt));
+}
+
+// ===== 6. DARK WEB =====
+function showDarkWeb(){
+  const ov=document.getElementById('dwOverlay');
+  ov.classList.add('active');
+  dangerBeep(); setTimeout(dangerBeep,300);
+
+  const listings=document.getElementById('dwListings');
+  listings.innerHTML='';
+
+  const items=[];
+  if(intel.password){
+    items.push({title:'🔑 ログイン認証情報',detail:`パスワード: <span class="leaked">${intel.password.substring(0,3)}${'*'.repeat(Math.max(0,intel.password.length-3))}</span><br>解析時間: ${intel.crackTime?intel.crackTime.split('\n')[0]:'不明'}<br>入手元: ブルートフォース攻撃`,price:'$2.50',seller:'CrackMaster_JP ★★★★☆ (1,247件)'});
+  }
+  if(intel.exif){
+    let det=`ファイル: <span class="leaked">${intel.exif.fileName}</span>`;
+    if(intel.exif.model) det+=`<br>端末: <span class="leaked">${intel.exif.model}</span>`;
+    if(intel.exif.hasGPS) det+=`<br>GPS: <span class="leaked">${intel.exif.lat?.toFixed(4)}, ${intel.exif.lng?.toFixed(4)}</span>`;
+    if(intel.exif.dateTime) det+=`<br>撮影日時: <span class="leaked">${intel.exif.dateTime}</span>`;
+    det+='<br>入手元: SNS画像メタデータ収集';
+    items.push({title:'📍 位置情報＋端末プロファイル',detail:det,price:intel.exif.hasGPS?'$15.00':'$5.00',seller:'OSINT_Hunter ★★★★★ (3,891件)'});
+  }
+  if(intel.phishScore){
+    const [ok,total]=intel.phishScore.split('/');
+    const vuln=Number(total)-Number(ok);
+    items.push({title:'🎣 フィッシング脆弱性レポート',detail:`判定能力: <span class="leaked">${intel.phishScore} (${vuln}回騙された)</span><br>推定成功率: <span class="leaked">${Math.round(vuln/Number(total)*100)}%</span><br>推奨攻撃: ${vuln>2?'高確率でフィッシング成功':'中程度の注意力 — 巧妙な手口で突破可能'}`,price:'$8.00',seller:'PhishKing_APT ★★★★☆ (892件)'});
+  }
+  if(intel.wifiScenario){
+    items.push({title:'📡 ネットワーク盗聴データ',detail:`傍受元: <span class="leaked">${wifiData[intel.wifiScenario].ssid}</span><br>取得データ: ログイン情報・セッショントークン・決済情報<br>被害者数: <span class="leaked">${wifiData[intel.wifiScenario].victims.length}名</span>`,price:'$25.00',seller:'WiFi_Sniper ★★★★★ (2,156件)'});
+  }
+
+  // Always add generic medical staff item
+  items.push({title:'🏥 医療従事者パッケージ（まとめ売り）',detail:'含まれるデータ: パスワード + 位置情報 + フィッシング脆弱性 + ネットワーク情報<br>用途: <span class="leaked">なりすまし医療従事者・電子カルテ不正アクセス・ランサムウェア標的選定</span><br>取引実績: 2026年だけで国内医療機関10件以上の被害確認済み',price:'$50.00',seller:'DarkMed_Syndicate ★★★★★ (5,421件)'});
+
+  // Real threat context items
+  items.push({title:'🔗 保守VPN認証情報（ScreenConnect）',detail:'対象: <span class="leaked">国内医療機関の保守ベンダー接続口</span><br>脆弱性: CVE-2024-1709 (未パッチ)<br>備考: <span class="leaked">電子カルテサーバーへの直接アクセスが可能</span><br>※ NetRunner / Hunters Int. の主要侵入経路',price:'$500.00',seller:'VPN_Broker_APT ★★★★★ (1,893件)'});
+
+  items.push({title:'📋 2026年 日本医療機関 被害リスト',detail:'<span class="leaked">03/22 西日本中堅病院（外来停止）</span><br><span class="leaked">03/21 メディカ出版+BCN Medical（The Gentlemen同時攻撃）</span><br><span class="leaked">03/15 調剤薬局チェーン（処方箋データ）</span><br><span class="leaked">03/05 首都圏健診センター（バックアップ破損）</span><br><span class="leaked">02/28 医療系ITベンダー（保守ID流出）</span><br>...ほか多数。次の標的リストも販売中。',price:'$200.00',seller:'IntelBroker_JP ★★★★☆ (3,247件)'});
+
+  items.push({title:'🛡→💀 BYOVD攻撃ツールキット（The Gentlemen流）',detail:'概要: <span class="leaked">正規ドライバ署名を悪用してセキュリティソフトを無効化</span><br>対象: Apex One / Windows Defender / FortiClient<br>効果: <span class="leaked">EDR検知を完全回避→ランサムウェア自由展開</span><br>※ 03/21 医療セクターで実戦使用済み',price:'$1,200.00',seller:'BYOVD_Shop ★★★★☆ (412件)'});
+
+  items.push({title:'🎯 4月新年度 標的プロファイル',detail:'時期: <span class="leaked">2026年4月 組織改編・人事異動</span><br>狙い: <span class="leaked">新任管理者の不慣れ・引継ぎ漏れ・認証情報の再設定ミス</span><br>入手元: 国家関与が疑われるAPT偵察チーム SaaS/API脆弱性スキャン<br>含む: 組織図・権限マッピング・VPN設定変更タイミング',price:'$800.00',seller:'APT_Recon ★★★★★ (2,891件)'});
+
+  if(intel.shadowRisks && intel.shadowRisks.length>0){
+    const leaks=intel.shadowRisks.map(r=>'<span class="leaked">'+r+'</span>').join('<br>');
+    items.push({title:'👻 シャドーIT経由 漏洩データパック',detail:'未管理経路で流出:<br>'+leaks+'<br>入手元: <span class="leaked">個人クラウド・SNS・退職者端末から自動収集</span><br>※ 組織のセキュリティ監査を完全にバイパス',price:'$35.00',seller:'ShadowHarvester ★★★★★ (4,102件)'});
+  }
+
+  // Biometric data always added
+  items.push({title:'🧬 生体情報パック（顔＋声紋）',detail:'収集方法: <span class="leaked">偽TikTok/Instagram検証画面でカメラ・マイク権限取得</span><br>ブラウザAPI (getUserMedia) で無断撮影＋録音<br>Telegram Bot APIで直接送信（サーバー経由なし・追跡困難）<br>用途: <span class="leaked">eKYC突破 / ディープフェイク生成 / なりすまし身分証明</span><br>⚠ <span class="leaked">生体情報はリセット不可能 — 一度盗まれたら一生悪用される</span>',price:'$150.00',seller:'BioPhisher_AI ★★★★★ (1,567件)'});
+
+  const dwItems=items;
+  dwItems.forEach((item,idx)=>{
+    setTimeout(()=>{
+      const d=document.createElement('div');
+      d.className='dw-item';
+      d.style.animation='fadeIn .4s ease';
+      d.innerHTML='<div class="dw-item-title">'+item.title+'</div><div class="dw-item-detail">'+item.detail+'</div><div class="dw-price">'+item.price+' <span class="btc">≈ BTC '+(parseFloat(item.price.replace('$',''))/65000).toFixed(6)+'</span></div><div class="dw-seller">'+item.seller+'</div>';
+      listings.appendChild(d);
+      dangerBeep();
+    },idx*600);
+  });
+}
+function closeDW(){
+  document.getElementById('dwOverlay').classList.remove('active');
+  setTimeout(showSummary,500);
+}
+
+// ===== 7. SUMMARY =====
+function showSummary(){
+  const ov=document.getElementById('summaryOverlay');
+  ov.classList.add('active');
+  const cards=document.getElementById('summaryCards');
+  cards.innerHTML='';
+
+  const items=[];
+  if(intel.password){
+    items.push({title:'🔑 パスワード',info:`「${intel.password.substring(0,2)}${'*'.repeat(intel.password.length-2)}」 → ${intel.crackTime?intel.crackTime.split('\n')[0]:'解析済み'}`,attack:'→ 不正ログイン・なりすまし・データ窃取が可能'});
+  }
+  if(intel.exif){
+    let info=`写真: ${intel.exif.fileName}`;
+    if(intel.exif.model) info+=` / 端末: ${intel.exif.model}`;
+    if(intel.exif.hasGPS) info+=' / 📍GPS座標あり';
+    items.push({title:'📸 写真メタデータ',info,attack:intel.exif.hasGPS?'→ 自宅・職場の特定、ストーキング、物理的侵入の下調べ':'→ 端末特定、行動パターン分析'});
+  }
+  if(intel.phishScore){
+    items.push({title:'🎣 フィッシング耐性',info:`正答率: ${intel.phishScore}`,attack:'→ 偽サイトへの誘導、認証情報窃取、マルウェアダウンロード'});
+  }
+  if(intel.wifiScenario){
+    items.push({title:'📡 通信傍受',info:`${wifiData[intel.wifiScenario].ssid} で通信を傍受`,attack:'→ セッションハイジャック、中間者攻撃、情報窃取'});
+  }
+  if(intel.shadowRisks && intel.shadowRisks.length>0){
+    items.push({title:'👻 シャドーIT',info:`${intel.shadowRisks.length}件のシャドーIT行動を検出`,attack:'→ 組織の監査を完全にバイパスする漏洩経路。個人クラウド・私物端末・生成AIへの入力すべてが攻撃者の収集対象'});
+  }
+  items.push({title:'🧬 生体情報窃取リスク',info:'ブラウザのカメラ・マイク権限を悪用した無断撮影・録音',attack:'→ 顔・声はリセット不可能。eKYC突破・ディープフェイク生成・なりすまし身分証明に悪用。パスワードは変えられるが顔は変えられない'});
+  items.push({title:'📸 SNS投稿による情報漏洩',info:'2026年3月23日、職員のSNS投稿により複数の病院が謝罪に追い込まれた実例が発生',attack:'→ 電子カルテ画面のInstagram投稿、TikTokでの院内動画投稿で患者情報が流出。背景に写り込んだだけでも個人情報漏洩として病院全体の信用が失墜。院長名での謝罪文掲載・マスコミ報道・患者離れ・訴訟リスクに発展'});
+
+  items.forEach((item,i)=>{
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='summary-card';
+      c.style.animation='fadeIn .4s ease';
+      c.innerHTML=`<h4>${item.title}</h4><p>${item.info}<span class="attack">${item.attack}</span></p>`;
+      cards.appendChild(c);
+      beep(600,.05);
+    },i*400);
+  });
+
+  setTimeout(()=>{
+    document.getElementById('summaryVerdict').innerHTML=
+      'たった数分の研修体験だけで、攻撃者は<strong>不正ログイン</strong>、<strong>所在地の特定</strong>、<strong>なりすまし</strong>、<strong>ランサムウェア攻撃</strong>に必要な情報を入手できました。<br><br>'+
+      '<strong style="color:var(--red)">📊 これは「いま」起きていることです：</strong><br>'+
+      '3/21に<strong>The Gentlemen</strong>がメディカ出版と海外医療機器企業を同時攻撃。BYOVD手法でセキュリティソフトを無効化し、医療セクターを明確なターゲットとしています。'+
+      '保守業者のリモートアクセスアカウントを奪取→院内横展開が最多の侵入経路。身代金は152億円規模。<br><br>'+
+      '<strong style="color:var(--red)">📸 2026年3月23日 — SNS投稿で複数の病院が謝罪：</strong><br>'+
+      '職員が電子カルテ画面をInstagramストーリーに投稿、TikTokで院内動画を配信 — 背景に患者名・処方内容が写り込み、病院は院長名で謝罪文を公表する事態に。'+
+      '「悪気はなかった」「すぐ消した」は通用しません。一度ネットに出た情報は回収不可能です。<br><br>'+
+      '<strong style="color:var(--red)">🎯 緊急警告：4月新年度が狙われています</strong><br>'+
+      '国家の関与が疑われるAPT(APT41等)が組織改編・人事異動時期を狙い、新任管理者の不慣れ・引継ぎ漏れ・認証情報の再設定ミスにつけ込む偵察活動を活発化させています。<br><br>'+
+      '<strong style="color:var(--green)">🛡 OODAループで「防衛の決断」を：</strong><br>'+
+      '<strong style="color:var(--cyan)">Observe（観察）</strong>：保守業者のリモートアクセスツール（ScreenConnect等）のバージョン確認。BYOVD対策としてドライバ署名の監査<br>'+
+      '<strong style="color:var(--cyan)">Orient（状況判断）</strong>：ベンダー管理外VPNの棚卸し。The Gentlemen・Hunters Int.の手口と自院の防御態勢を照合<br>'+
+      '<strong style="color:var(--cyan)">Decide（意思決定）</strong>：ゼロトラスト(ZTNA)移行＋都度接続への変更を決定。4月人事異動前に認証情報の総点検を決断<br>'+
+      '<strong style="color:var(--cyan)">Act（実行）</strong>：オフラインバックアップの物理分離を今日から。新年度の引継ぎ時にセキュリティチェックリストを組み込む<br><br>'+
+      '<strong style="color:var(--orange)">👤 今日からできる個人の対策：</strong><br>'+
+      '① パスワードは12文字以上のパスフレーズに変更<br>'+
+      '② 写真の位置情報をオフに設定<br>'+
+      '③ URLはドメイン末尾を確認してからクリック<br>'+
+      '④ 公衆Wi-Fiでは機密情報を扱わない・VPN使用<br>'+
+      '⑤ 「不審なシステム障害」は即座にCSIRTへ報告<br>'+
+      '⑥ 4月の異動・引継ぎ時にアカウント棚卸しを実施<br>'+
+      '⑦ 私物端末・個人クラウドで業務データを扱わない（シャドーIT撲滅）<br>'+
+      '⑧ カメラ・マイク権限は最小限に（生体情報は変更不可）<br>'+
+      '⑨ <strong style="color:var(--red)">院内での撮影・SNS投稿は絶対にしない</strong> — 背景に写り込んだだけで病院全体が謝罪に追い込まれる';
+  },items.length*400+300);
+}
+function closeSummary(){document.getElementById('summaryOverlay').classList.remove('active')}
+
+// ===== 8. APT ATTACK MAP =====
+let aptInterval = null;
+function startAPT() {
+  const canvas = document.getElementById('aptCanvas');
+  const ctx = canvas.getContext('2d');
+  const log = document.getElementById('aptLog');
+  log.innerHTML = '';
+
+  // Resize canvas
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  const W = canvas.width, H = canvas.height;
+
+  // Positions (approximate on canvas)
+  const hospital = { x: W * 0.68, y: H * 0.42, label: '🏥 あなたの病院' };
+  const nations = [
+    { id: 'cn', x: W * 0.42, y: H * 0.38, label: '🔴 APT41系', color: '#ff4444', group: 'APT41' },
+    { id: 'nk', x: W * 0.48, y: H * 0.34, label: '🟡 Lazarus系', color: '#ffaa00', group: 'Lazarus' },
+    { id: 'ru', x: W * 0.15, y: H * 0.22, label: '🟣 LockBit系', color: '#8844ff', group: 'LockBit' },
+  ];
+
+  // Attack log entries per nation
+  const attacks = {
+    cn: [
+      { text: 'SaaS API エンドポイントスキャン開始 (医療予約システム)', phase: 'Recon' },
+      { text: 'Fortinet VPN CVE-2023-27997 脆弱性スキャン実行中', phase: 'Scan' },
+      { text: 'Active Directory 認証情報のブルートフォース試行', phase: 'Intrusion' },
+      { text: '4月人事異動リスト取得 → 新任管理者アカウント特定', phase: 'Recon' },
+      { text: 'ScreenConnect 保守アカウントで初期侵入成功', phase: 'Intrusion' },
+      { text: 'Cobalt Strike Beacon 設置 → C2通信確立', phase: 'C2' },
+      { text: 'DWH (データウェアハウス) への横展開開始', phase: 'Lateral' },
+      { text: '患者マスタDB (300万件) のステージング開始', phase: 'Exfil' },
+      { text: 'DNS トンネリングによるデータ持ち出し (暗号化済み)', phase: 'Exfil' },
+      { text: '潜伏用バックドア設置完了 → 次の指示まで待機', phase: 'Persist' },
+    ],
+    nk: [
+      { text: '医療研究機関の論文DB にフィッシングメール送信', phase: 'Phish' },
+      { text: '研究者端末でマクロ実行 → 初期侵入', phase: 'Intrusion' },
+      { text: '仮想通貨ウォレット関連ファイルの探索', phase: 'Recon' },
+      { text: '提携銀行APIの認証トークン窃取', phase: 'Exfil' },
+      { text: '中規模病院にランサムウェア展開 → BTC身代金要求', phase: 'Ransom' },
+      { text: '身代金交渉チャット開設 (Tor経由)', phase: 'Nego' },
+      { text: '72時間タイマー開始 → 未払い時はデータ公開', phase: 'Extort' },
+    ],
+    ru: [
+      { text: 'RaaS (Ransomware as a Service) ペイロード生成', phase: 'Prep' },
+      { text: 'BYOVD ドライバ署名悪用 → Apex One 無効化', phase: 'Evasion' },
+      { text: 'Windows Defender リアルタイム保護を停止', phase: 'Evasion' },
+      { text: 'FortiClient エージェント強制終了', phase: 'Evasion' },
+      { text: '電子カルテ 全データベースの暗号化開始', phase: 'Encrypt' },
+      { text: 'PACS/DICOM 画像サーバー暗号化中...', phase: 'Encrypt' },
+      { text: 'バックアップサーバー (D:\\backup) 破壊完了', phase: 'Destroy' },
+      { text: '身代金要求ノート展開: 152億円 / 72時間', phase: 'Ransom' },
+    ],
+  };
+
+  // Missiles in flight
+  let missiles = [];
+  let attackIndex = { cn: 0, nk: 0, ru: 0 };
+  let frame = 0;
+
+  function drawMap() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Dark background with grid
+    ctx.fillStyle = '#080c14';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,255,136,0.04)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Simple land masses (very rough)
+    ctx.fillStyle = 'rgba(0,255,136,0.06)';
+    ctx.strokeStyle = 'rgba(0,255,136,0.15)';
+    ctx.lineWidth = 1;
+    // Eurasia blob
+    ctx.beginPath();
+    ctx.ellipse(W*0.35, H*0.35, W*0.3, H*0.22, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Japan
+    ctx.fillStyle = 'rgba(0,255,136,0.12)';
+    ctx.beginPath();
+    ctx.ellipse(W*0.7, H*0.4, W*0.04, H*0.15, 0.3, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+
+    // Hospital (pulsing)
+    const pulse = Math.sin(frame * 0.05) * 5 + 15;
+    ctx.beginPath();
+    ctx.arc(hospital.x, hospital.y, pulse, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,255,136,${0.1 + Math.sin(frame*0.05)*0.05})`;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(hospital.x, hospital.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#00ff88';
+    ctx.fill();
+    ctx.fillStyle = '#00ff88';
+    ctx.font = '11px "Share Tech Mono"';
+    ctx.textAlign = 'center';
+    ctx.fillText(hospital.label, hospital.x, hospital.y + 22);
+
+    // Nation dots
+    nations.forEach(n => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = n.color;
+      ctx.fill();
+      ctx.fillStyle = n.color;
+      ctx.font = '10px "Share Tech Mono"';
+      ctx.textAlign = 'center';
+      ctx.fillText(n.label, n.x, n.y - 12);
+    });
+
+    // Draw missiles
+    missiles = missiles.filter(m => m.progress <= 1);
+    missiles.forEach(m => {
+      m.progress += 0.012;
+      const x = m.sx + (m.tx - m.sx) * m.progress;
+      const y = m.sy + (m.ty - m.sy) * m.progress - Math.sin(m.progress * Math.PI) * 40;
+
+      // Trail
+      ctx.beginPath();
+      ctx.strokeStyle = m.color;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.4;
+      const steps = 8;
+      for (let i = 0; i < steps; i++) {
+        const p = Math.max(0, m.progress - i * 0.015);
+        const tx = m.sx + (m.tx - m.sx) * p;
+        const ty = m.sy + (m.ty - m.sy) * p - Math.sin(p * Math.PI) * 40;
+        if (i === 0) ctx.moveTo(tx, ty);
+        else ctx.lineTo(tx, ty);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Head
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = m.color;
+      ctx.fill();
+
+      // Impact
+      if (m.progress >= 0.95 && !m.impacted) {
+        m.impacted = true;
+        dangerBeep();
+        
+        
+      }
+    });
+
+    // Status text
+    ctx.fillStyle = 'rgba(255,68,68,0.6)';
+    ctx.font = '10px "Share Tech Mono"';
+    ctx.textAlign = 'left';
+    ctx.fillText(`ATTACKS DETECTED: ${missiles.length} active | Frame: ${frame}`, 8, H - 8);
+
+    frame++;
+    aptInterval = requestAnimationFrame(drawMap);
+  }
+
+  // Launch attacks periodically
+  let logEntryCount = 0;
+  const nationKeys = ['cn', 'nk', 'ru'];
+  
+  function launchAttack() {
+    const nk = nationKeys[Math.floor(Math.random() * nationKeys.length)];
+    const nation = nations.find(n => n.id === nk);
+    const atks = attacks[nk];
+    
+    if (attackIndex[nk] < atks.length) {
+      // Launch missile
+      missiles.push({
+        sx: nation.x, sy: nation.y,
+        tx: hospital.x, ty: hospital.y,
+        color: nation.color,
+        progress: 0,
+        impacted: false,
+      });
+
+      // Add log entry after missile arrives
+      const atk = atks[attackIndex[nk]];
+      setTimeout(() => {
+        const entry = document.createElement('div');
+        entry.className = `apt-entry ${nk}`;
+        const now = new Date();
+        const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+        entry.innerHTML = `<span style="color:var(--text-dim)">[${ts}]</span> <span class="tag ${nk}">${nation.group}</span> <span style="color:#888">[${atk.phase}]</span> ${atk.text}`;
+        log.appendChild(entry);
+        log.scrollTop = log.scrollHeight;
+        logEntryCount++;
+      }, 1200);
+
+      attackIndex[nk]++;
+    } else {
+      attackIndex[nk] = 0; // Loop
+    }
+  }
+
+  // Start
+  drawMap();
+  launchAttack();
+  const attackTimer = setInterval(launchAttack, 2500);
+
+  // Store for cleanup
+  canvas.dataset.attackTimer = attackTimer;
+}
+
+// ===== 9. SHADOW IT DIAGNOSIS =====
+function toggleShadow(el){
+  el.classList.toggle('checked');
+  if(el.classList.contains('checked')){dangerBeep();el.style.animation='fadeIn .3s'}
+}
+function diagnoseShadow(){
+  const items=document.querySelectorAll('.shadow-item.checked');
+  const result=document.getElementById('shadowResult');
+  result.style.display='block';
+  const level=document.getElementById('shadowLevel');
+  const detail=document.getElementById('shadowDetail');
+  
+  intel.shadowRisks=[];
+  let critCount=0,highCount=0,medCount=0;
+  items.forEach(it=>{
+    const risk=it.dataset.risk;
+    const leak=it.dataset.leak;
+    if(risk==='critical')critCount++;
+    if(risk==='high')highCount++;
+    if(risk==='medium')medCount++;
+    intel.shadowRisks.push(leak);
+  });
+  
+  const total=items.length;
+  
+  
+  
+  if(total===0){
+    level.textContent='✅ リスクレベル: LOW';
+    level.style.color='var(--green)';
+    detail.innerHTML='チェック項目が0件です。素晴らしいセキュリティ意識です！<br>ただし、周囲のスタッフにも同じ意識があるか確認してみてください。';
+  } else if(critCount>0 || total>=5){
+    level.textContent='🚨 リスクレベル: CRITICAL';
+    level.style.color='var(--red)';
+    alarmBeep();setTimeout(alarmBeep,300);setTimeout(alarmBeep,600);
+    let html='<span class="leak">あなたのシャドーIT行動から、以下の情報が漏洩するリスクがあります：</span><br><br>';
+    intel.shadowRisks.forEach(r=>{html+='<span class="leak">❌ '+r+'</span><br>'});
+    html+='<br>これらの情報は<strong style="color:var(--red)">組織のセキュリティ監査に一切引っかからない経路</strong>で外部に流出します。';
+    html+='<br>攻撃者はシャドーIT経由の情報を「最も安く・確実に」入手できます。';
+    if(critCount>0) html+='<br><br><strong style="color:var(--red)">⚠ CRITICAL判定の行動が含まれています。直ちに是正が必要です。</strong>';
+    detail.innerHTML=html;
+  } else if(highCount>0 || total>=3){
+    level.textContent='⚠ リスクレベル: HIGH';
+    level.style.color='var(--orange)';
+    dangerBeep();
+    let html='チェックされた行動から、以下の情報流出リスクがあります：<br><br>';
+    intel.shadowRisks.forEach(r=>{html+='<span class="leak">⚠ '+r+'</span><br>'});
+    html+='<br>「バレていないから大丈夫」は最も危険な認知バイアスです。';
+    detail.innerHTML=html;
+  } else {
+    level.textContent='⚡ リスクレベル: MEDIUM';
+    level.style.color='var(--yellow)';
+    let html='いくつかのシャドーIT行動が検出されました：<br><br>';
+    intel.shadowRisks.forEach(r=>{html+='<span class="leak">⚠ '+r+'</span><br>'});
+    html+='<br>今のうちに改善すれば間に合います。';
+    detail.innerHTML=html;
+  }
+}
+
+// ===== PIX MODE SELECTOR =====
+function setPixMode(mode) {
+  document.getElementById('pixBioMode').style.display  = mode === 'bio'   ? '' : 'none';
+  document.getElementById('pixBankMode').style.display = mode === 'bank'  ? '' : 'none';
+  document.getElementById('pixPivotMode').style.display= mode === 'pivot' ? '' : 'none';
+  document.getElementById('modeBtnBio').classList.toggle('active',   mode === 'bio');
+  document.getElementById('modeBtnBank').classList.toggle('active',  mode === 'bank');
+  document.getElementById('modeBtnPivot').classList.toggle('active', mode === 'pivot');
+  beep(400, .05);
+}
+
+// ===== BIO MODE =====
+let bioScenario = 'instagram';
+
+const bioScenarios = {
+  instagram: {
+    url: 'https://www.rnstagram.com/account/verify',
+    fakePrefix: 'rn', afterFake: 'stagram.com',
+    logo: '<span style="font-size:22px;font-family:Georgia,serif;color:#262626;letter-spacing:-1px">Instagram</span>',
+    lure: '⚠ アカウント凍結のお知らせ',
+    lureDetail: '規約違反の疑いでアカウントが一時停止されました。引き続きご利用いただくには本人確認が必要です。',
+    btnText: '✓ 本人確認を行う', btnColor: '#0095f6',
+    domainLabel: 'rnstagram.com', realDomain: 'Instagram', realUrl: 'instagram.com',
+    urlExplain: '「rn」は「m」に見えますが別の2文字です'
+  },
+  tiktok: {
+    url: 'https://tiktok-follower.app/reward',
+    fakePrefix: 'tiktok-follower', afterFake: '.app',
+    logo: '<span style="font-size:20px;color:#222;font-weight:bold">🎵 TikTok</span>',
+    lure: '🎉 フォロワー無料増加キャンペーン',
+    lureDetail: '本人確認のためカメラ撮影が必要です。今すぐ認証してください。',
+    btnText: '今すぐ認証する', btnColor: '#fe2c55',
+    domainLabel: 'tiktok-follower.app', realDomain: 'TikTok', realUrl: 'tiktok.com',
+    urlExplain: '公式TikTokのドメインは「tiktok.com」です。このURLは全く別のサイトです'
+  },
+  line: {
+    url: 'https://line-verify.net/auth',
+    fakePrefix: 'line-verify', afterFake: '.net',
+    logo: '<span style="font-size:20px;color:#06c755;font-weight:bold">💬 LINE</span>',
+    lure: '⚠ 本人確認が必要です',
+    lureDetail: 'セキュリティ強化のため、カメラによる顔認証が必要です。認証しない場合アカウントが停止されます。',
+    btnText: '認証へ進む', btnColor: '#06c755',
+    domainLabel: 'line-verify.net', realDomain: 'LINE', realUrl: 'line.me',
+    urlExplain: '公式LINEのドメインは「line.me」です。「.net」は全く別のサイトです'
+  },
+  game: {
+    url: 'https://game-item-get.site/special',
+    fakePrefix: 'game-item-get', afterFake: '.site',
+    logo: '<span style="font-size:20px;font-weight:bold">🎮 ゲームアプリ</span>',
+    lure: '🎁 限定アイテムをゲット！',
+    lureDetail: '本人確認のため、カメラで顔写真を撮影してください。今だけ限定アイテムがもらえます。',
+    btnText: '限定アイテムを受け取る！', btnColor: '#e53935',
+    domainLabel: 'game-item-get.site', realDomain: '公式ゲームサイト', realUrl: 'ゲームの公式サイト（例: xxx.com）',
+    urlExplain: '「.site」は誰でも取れる安価なドメインです。公式サイトのURLを必ず確認してください'
+  }
+};
+
+function setBioScenario(scen, el) {
+  bioScenario = scen;
+  document.querySelectorAll('.bio-scenario-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  beep(400, .05);
+}
+
+function _renderBioStep1() {
+  const s = bioScenarios[bioScenario];
+  document.getElementById('bioScenarioContent').innerHTML =
+    `<div style="background:#f1f3f4;padding:5px 8px;font-family:monospace;font-size:10px;color:#555;border-bottom:1px solid #ddd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔒 ${s.url}</div>
+    <div style="background:white;padding:14px">
+      <div style="text-align:center;margin-bottom:10px">${s.logo}</div>
+      <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px;margin-bottom:12px;text-align:center">
+        <div style="font-size:12px;color:#856404;font-weight:bold">${s.lure}</div>
+        <div style="font-size:10px;color:#856404;margin-top:4px;line-height:1.5">${s.lureDetail}</div>
+      </div>
+      <button style="width:100%;background:${s.btnColor};color:white;border:none;padding:11px;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer;margin-bottom:8px" onclick="bioNext(2)">${s.btnText}</button>
+    </div>`;
+  document.getElementById('bioFakeUrlSpan').textContent = s.fakePrefix;
+  document.getElementById('bioAfterFakeUrl').textContent = s.afterFake;
+  document.getElementById('bioDomainLabel').textContent = s.domainLabel + ' が';
+  document.getElementById('bioRealDomainLabel').textContent = s.realDomain;
+  document.getElementById('bioRealUrl').textContent = s.realUrl;
+  document.getElementById('bioUrlExplain').textContent = s.urlExplain;
+}
+
+function startBioDemo() {
+  document.getElementById('bioConcept').style.display = 'none';
+  document.getElementById('bioPhone').style.display = '';
+  _renderBioStep1();
+  beep(400, .05);
+}
+
+function bioNext(step) {
+  document.querySelectorAll('#pixBioMode .pix-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('bioStep' + step).classList.add('active');
+  beep(400, .05);
+}
+
+function bioDeny() {
+  beep(800, .1);
+  document.getElementById('bioDenyCard').style.display = '';
+  document.getElementById('bioDefenseBlock').style.display = '';
+}
+
+function bioAllow() {
+  document.getElementById('bioDenyCard').style.display = 'none';
+  bioNext(4);
+}
+
+function bioReveal() {
+  bioNext(5);
+  dangerBeep();
+  const terminal = document.getElementById('bioRevealTerminal');
+  terminal.innerHTML = '';
+  const lines = [
+    {t:'[PHISH] 生体情報窃取モジュール 起動',c:''},
+    {t:'[HOOK] Browser getUserMedia API: バインド完了',c:'hl'},
+    {t:'[CAPTURE] フロントカメラ: 顔画像キャプチャ完了 (5枚)',c:'hl'},
+    {t:'[CAPTURE] マイク: 音声サンプル録音完了 (8秒)',c:'hl'},
+    {t:'[CAPTURE] GPS座標: 35.7XXX, 139.9XXX (東京・特定済)',c:'hl'},
+    {t:'[CAPTURE] デバイス: iOS 17 / iPhone 15 / Battery 87%',c:''},
+    {t:'[CAPTURE] 連絡先リスト: 183件',c:''},
+    {t:'─────────────────────────────',c:''},
+    {t:'[EXFIL] Telegram Bot API で攻撃者スマホへ直送...',c:'hl'},
+    {t:'[EXFIL] サーバーを経由しないため追跡困難',c:''},
+    {t:'[EXFIL] 顔写真 (5枚) → 送信完了 ✓',c:'hl'},
+    {t:'[EXFIL] 音声データ → 送信完了 ✓',c:'hl'},
+    {t:'[EXFIL] 位置情報 → 送信完了 ✓',c:'hl'},
+    {t:'[EXFIL] デバイス情報 → 送信完了 ✓',c:'hl'},
+    {t:'─────────────────────────────',c:''},
+    {t:'[DONE] 「許可」ボタン1回押しただけで完了',c:'hl'},
+    {t:'[DONE] 文字入力ゼロ。高度なウイルス不要。',c:'hl'},
+  ];
+  lines.forEach((l, i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.style.marginBottom = '2px';
+      div.style.color = l.c === 'hl' ? '#ff4444' : '#00ff88';
+      div.textContent = l.t;
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+      if (l.c === 'hl') dangerBeep(); else beep(300 + i * 10, .02, .1);
+    }, i * 220);
+  });
+  const totalTime = lines.length * 220 + 400;
+  // Show simultaneous 4-data impact visual
+  setTimeout(() => {
+    document.getElementById('bioImpactVis').style.display = '';
+    setTimeout(() => {
+      ['impBox1','impBox2','impBox3','impBox4'].forEach(id => {
+        document.getElementById(id).classList.add('lit');
+      });
+    }, 300);
+  }, totalTime);
+  setTimeout(() => {
+    document.getElementById('bioControl').style.display = '';
+    document.getElementById('bioDefenseBlock').style.display = '';
+  }, totalTime + 1500);
+}
+
+function bioRestart() {
+  // Reset all steps
+  document.querySelectorAll('#pixBioMode .pix-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('bioStep1').classList.add('active');
+  document.getElementById('bioRevealTerminal').innerHTML = '';
+  document.getElementById('bioImpactVis').style.display = 'none';
+  ['impBox1','impBox2','impBox3','impBox4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('lit');
+  });
+  document.getElementById('bioControl').style.display = 'none';
+  document.getElementById('bioDenyCard').style.display = 'none';
+  document.getElementById('bioDefenseBlock').style.display = 'none';
+  // Return to top: show scenario selector, hide phone
+  document.getElementById('bioPhone').style.display = 'none';
+  document.getElementById('bioConcept').style.display = '';
+  beep(400, .05);
+}
+
+// ===== 10. PIX REVOLUTION + BIOMETRIC THEFT DEMO =====
+// ===== OVERLAY ATTACK — 5フェーズ対応 =====
+// Steps: 1=SMS潜伏, 2=権限要求, 3=監視/ホーム, 4=銀行アプリ送金, 5=ATS+オーバーレイ, 6=完了通知, 7=ターミナル
+// FlowBar: ①潜伏 ②監視 ③すり替え ④横取り ⑤隠滅
+const bankFlowMap = {1:1, 2:1, 3:2, 4:3, 5:4, 6:5, 7:5};
+
+let pixCurrentStep = 1;
+
+function pixNext(step) {
+  document.querySelectorAll('#pixBankMode .pix-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('pixStep' + step).classList.add('active');
+  pixCurrentStep = step;
+  beep(400, .05);
+
+  // Update flow bar
+  const activeFlow = bankFlowMap[step] || 1;
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('bankFlowStep' + i);
+    if (!el) continue;
+    if (i < activeFlow) { el.style.background='rgba(255,51,102,.35)'; el.style.color='#ff8888'; }
+    else if (i === activeFlow) { el.style.background='var(--red)'; el.style.color='#fff'; }
+    else { el.style.background='var(--surface)'; el.style.color='var(--text-dim)'; }
+  }
+
+  // Step5: ATS動作ログをリアルタイム表示、その後Step6へ自動遷移
+  if (step === 5) {
+    dangerBeep();
+    const log = document.getElementById('atsLog');
+    log.innerHTML = '';
+    const atsLines = [
+      '[ATS] 富士中央銀行アプリ起動を検知',
+      '[ATS] オーバーレイ画面を前面に展開 → ユーザーの操作をブロック',
+      '[ATS] 振込確認データを傍受中...',
+      '[HIJACK] 振込先: 田中太郎 → 架空口座 9876543',
+      '[HIJACK] 金額: ¥5,500 → ¥550,000（100倍）',
+      '[ATS] 「確定」ボタンを自動クリック実行',
+      '[ATS] 送金完了 — 攻撃者口座への振込成功',
+      '[ATS] オーバーレイ画面を閉じ、痕跡を消去...',
+    ];
+    atsLines.forEach((t, i) => {
+      setTimeout(() => {
+        const d = document.createElement('div');
+        d.style.color = t.includes('HIJACK') ? '#ff4444' : '#ffaa00';
+        d.textContent = t;
+        log.appendChild(d);
+        log.parentElement.scrollTop = log.parentElement.scrollHeight;
+        if (t.includes('HIJACK')) dangerBeep();
+      }, i * 600);
+    });
+    // 自動でStep6（送金完了画面）へ
+    setTimeout(() => pixNext(6), atsLines.length * 600 + 800);
+  }
+
+  // Step6: 送金完了通知（普通に見える、真実は隠されている）
+  if (step === 6) {
+    dangerBeep();
+    // 表示は正常に見せる（改ざん前の値）
+    document.getElementById('revealRecipient').textContent = '田中太郎';
+    document.getElementById('revealAccount').textContent = '普通 1234567';
+    document.getElementById('revealAmount').textContent = '¥ 5,500';
+    document.getElementById('revealTruth').style.display = 'none';
+    document.getElementById('revealBtn').style.display = '';
+  }
+
+  // Step7: ターミナルログ
+  if (step === 7) {
+    dangerBeep();
+    const reveal = document.getElementById('pixReveal');
+    reveal.innerHTML = '';
+    const lines = [
+      {t:'=== PixRevolution ATS — 攻撃完了レポート ===', c:''},
+      {t:'', c:''},
+      {t:'[フェーズ①：潜伏]', c:''},
+      {t:'  偽SMS → 偽セキュリティアプリをインストールさせた', c:''},
+      {t:'  アクセシビリティ権限 + オーバーレイ権限 取得完了', c:'hl'},
+      {t:'', c:''},
+      {t:'[フェーズ②：監視]', c:''},
+      {t:'  バックグラウンドで常駐、銀行アプリ起動を待機', c:''},
+      {t:'  富士中央銀行アプリの起動を検知', c:'hl'},
+      {t:'', c:''},
+      {t:'[フェーズ③：すり替え — オーバーレイ表示]', c:''},
+      {t:'  「送金処理中...」偽画面を最前面に表示', c:'hl'},
+      {t:'  ユーザーの目と操作を完全にブロック', c:'hl'},
+      {t:'', c:''},
+      {t:'[フェーズ④：横取り — ATS自動送金]', c:''},
+      {t:'  振込先: 田中太郎(普通 1234567) → 架空口座 9876543', c:'hl'},
+      {t:'  金額: ¥5,500 → ¥550,000（100倍に書き換え）', c:'hl'},
+      {t:'  「確定」ボタンを自動クリック → 送金実行完了', c:'hl'},
+      {t:'', c:''},
+      {t:'[フェーズ⑤：隠滅]', c:''},
+      {t:'  偽オーバーレイ画面を消去', c:''},
+      {t:'  本物の「送金完了」通知のみ残す', c:''},
+      {t:'  ユーザーには何も異変がわからない', c:'hl'},
+      {t:'', c:''},
+      {t:'━━━━━━━━━━━━━━━━━━━━━━━━━', c:''},
+      {t:'被害額: ¥550,000（ユーザーが意図した金額の100倍）', c:'hl'},
+      {t:'発端: たった1通のSMSと、1回の「許可」', c:'hl'},
+      {t:'━━━━━━━━━━━━━━━━━━━━━━━━━', c:''},
+    ];
+    lines.forEach((l, i) => {
+      setTimeout(() => {
+        const div = document.createElement('div');
+        div.style.marginBottom = '1px';
+        div.style.color = l.c === 'hl' ? '#ff4444' : '#00ff88';
+        div.textContent = l.t;
+        reveal.appendChild(div);
+        reveal.scrollTop = reveal.scrollHeight;
+        if (l.c === 'hl') dangerBeep(); else beep(300 + i * 8, .02, .1);
+      }, i * 150);
+    });
+    setTimeout(() => {
+      document.getElementById('pixControl').style.display = 'block';
+      const warn = document.getElementById('pixWarn');
+      warn.style.display = 'block';
+      warn.innerHTML =
+        '<strong>📱 PixRevolution / PixPirate 型 オーバーレイ攻撃</strong><br><br>' +
+        'ブラジル発の「PIX即時決済」を狙って進化したこの手口は、現在日本の金融機関にも広がっています。<br><br>' +
+        '<strong style="color:#ff8800">なぜ気づけないのか：</strong><br>' +
+        '• ユーザーは本物の銀行アプリを正常に操作しているつもり<br>' +
+        '• 偽の「処理中」画面はわずか数秒で消える<br>' +
+        '• 最終的に届く「送金完了」通知は本物<br><br>' +
+        '<strong style="color:var(--cyan)">💡 唯一の防衛策：</strong><br>' +
+        '• SMSのリンクからアプリをインストールしない<br>' +
+        '• <strong>アクセシビリティ権限</strong>を要求するアプリはすべて拒否<br>' +
+        '• 公式ストアの公式ページからのみインストール';
+    }, lines.length * 150 + 500);
+  }
+}
+
+function showRevealTruth() {
+  // 改ざん後の値を表示
+  document.getElementById('revealRecipient').innerHTML = '<span style="color:#d00;text-decoration:line-through">田中太郎</span> → <strong style="color:#d00">架空口座 9876543</strong>';
+  document.getElementById('revealAccount').innerHTML = '<span style="color:#d00;text-decoration:line-through">普通 1234567</span> → <strong style="color:#d00">9876543</strong>';
+  document.getElementById('revealAmount').innerHTML = '<span style="color:#d00;text-decoration:line-through">¥ 5,500</span> → <strong style="color:#d00">¥ 550,000</strong>';
+  document.getElementById('revealTruth').style.display = '';
+  document.getElementById('revealBtn').style.display = 'none';
+  dangerBeep();
+  // 続けてターミナルへ
+  setTimeout(() => pixNext(7), 2000);
+}
+
+function pixDeny() {
+  beep(800, .1);
+  alert('正解！\n\n本物の銀行はSMSでアプリのインストールを求めることはありません。\nアクセシビリティ権限を要求するアプリは必ず拒否してください。\n\n「許可」を押した場合に何が起きるか確認しましょう。');
+  pixNext(3);
+}
+
+function pixRestart() {
+  pixCurrentStep = 1;
+  document.querySelectorAll('#pixBankMode .pix-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('pixStep1').classList.add('active');
+  document.getElementById('pixControl').style.display = 'none';
+  document.getElementById('pixWarn').style.display = 'none';
+  document.getElementById('pixReveal').innerHTML = '';
+  const atsLog = document.getElementById('atsLog');
+  if (atsLog) atsLog.innerHTML = '';
+  // Reset flow bar
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('bankFlowStep' + i);
+    if (!el) continue;
+    if (i === 1) { el.style.background = 'var(--red)'; el.style.color = '#fff'; }
+    else { el.style.background = 'var(--surface)'; el.style.color = 'var(--text-dim)'; }
+  }
+}
+
+let pivotScenario = 'wifi';
+
+function setPivotScenario(scen, el) {
+  pivotScenario = scen;
+  document.querySelectorAll('#pivotScenWifi,#pivotScenSim').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  // Swap diagram
+  document.getElementById('diagramWifi').style.display = scen === 'wifi' ? '' : 'none';
+  document.getElementById('diagramSim').style.display  = scen === 'sim'  ? '' : 'none';
+  // Swap description
+  const desc = {
+    wifi: '<strong style="color:var(--orange)">🔌 野良デバイス型：</strong>「画像を手軽に共有したい」「Wi-Fiが遅い」という<strong>利便性優先</strong>で医局・病棟に持ち込まれた機器が院内LANに繋がったまま。管理台帳なし・パスワード初期値・ファームウェア未更新。攻撃者に乗っ取られると院内全体への踏み台になります。',
+    sim:  '<strong style="color:var(--orange)">📶 SIM挿入型（デュアルホーム）：</strong> 病院支給端末に私物SIMを挿すと、端末がモバイル回線と院内LANに<strong>同時接続</strong>されます。攻撃者はSIM経由でこの端末を踏み台にし、院内システムへのトンネルとして悪用します。MDMでも制御できないケースがあります。'
+  };
+  document.getElementById('pivotScenDesc').innerHTML = desc[scen];
+  beep(400, .05);
+}
+
+function runPivotAttack2() {
+  document.getElementById('pivotStartBtn2').style.display = 'none';
+  dangerBeep();
+  const log = document.getElementById('pivotLog2');
+  log.innerHTML = '';
+
+  const isWifi = pivotScenario === 'wifi';
+
+  const wifiLines = [
+    {t:0,    txt:'[RECON]  インターネット側から院内の野良機器を探索中...',        hl:false},
+    {t:700,  txt:'[FOUND]  192.168.1.200 — 医局設置の野良Wi-Fiルーター検出',      hl:true},
+    {t:1300, txt:'[AUTH]   管理画面へのログイン試行: admin/admin → 成功 ✓',       hl:true},
+    {t:1900, txt:'[NOTE]   ファームウェア: 2019年版（最終更新から5年以上）',       hl:false},
+    {t:2400, txt:'[SHELL]  既知のCVEでリモートシェル取得完了',                    hl:true},
+    {t:2900, txt:'[PIVOT]  野良ルーターを踏み台に院内LANスキャン開始',            hl:false},
+    {t:3400, txt:'[SCAN]   ホスト発見: 192.168.1.10  電子カルテ(HOPE)',           hl:true},
+    {t:3800, txt:'[SCAN]   ホスト発見: 192.168.1.22  PACSサーバー',               hl:true},
+    {t:4200, txt:'[SCAN]   ホスト発見: 192.168.1.35  医事会計システム',            hl:true},
+    {t:4600, txt:'[SCAN]   ホスト発見: 192.168.1.51  WinServer 2012 R2 ← EOL',   hl:true},
+    {t:5200, txt:'[NOTE]   画像共有タブレットからPACSの認証情報を発見',           hl:true},
+    {t:5800, txt:'[ACCESS] PACSに認証情報を使いログイン成功 → 画像データ一覧取得', hl:true},
+    {t:6400, txt:'[LATERAL] EternalBlue → WinServer 2012 R2 侵入・管理者権限奪取', hl:true},
+    {t:7000, txt:'[LATERAL] 電子カルテDB接続: 患者情報 31,408件にアクセス',       hl:true},
+    {t:7800, txt:'[RANSOM] ランサムウェア展開: 電子カルテ / PACS / 医事会計',     hl:true},
+    {t:8600, txt:'[EXFIL]  患者情報 → ダークウェブリークサイトへ転送中',          hl:true},
+    {t:9200, txt:'━━━━ 野良デバイス経由での院内侵害完了 ━━━━',                 hl:true},
+  ];
+
+  const simLines = [
+    {t:0,    txt:'[SIM]   支給端末のモバイル回線(私物SIM)経由で接続確立', hl:false},
+    {t:600,  txt:'[PIVOT] 支給端末 = 院内LAN ↔ 外部インターネット の橋渡し', hl:true},
+    {t:1200, txt:'[SCAN]  院内LAN側スキャン開始: 192.168.1.0/24',        hl:false},
+    {t:1800, txt:'[SCAN]  ホスト発見: 192.168.1.5   VPN認証サーバー',    hl:true},
+    {t:2200, txt:'[SCAN]  ホスト発見: 192.168.1.10  電子カルテ(HOPE)',    hl:true},
+    {t:2600, txt:'[SCAN]  ホスト発見: 192.168.1.22  PACSサーバー',        hl:true},
+    {t:3000, txt:'[STEAL] 端末内VPN認証情報を窃取 (保存された証明書)',    hl:true},
+    {t:3800, txt:'[VPN]   奪取した認証情報でVPNに直接ログイン成功 ✓',    hl:true},
+    {t:4600, txt:'[LATERAL] VPN経由で電子カルテDBに接続',                 hl:true},
+    {t:5200, txt:'[LATERAL] 患者情報 31,408件にアクセス完了',             hl:true},
+    {t:6000, txt:'[NOTE]  MDMは端末管理はできるが、SIM通信は制御外',     hl:false},
+    {t:6600, txt:'[NOTE]  NDRも「内部の正規端末」として扱うため検知困難', hl:true},
+    {t:7400, txt:'[RANSOM] ランサムウェア展開: 院内システムを暗号化中...', hl:true},
+    {t:8200, txt:'━━━━ 支給端末SIM経由での院内侵害完了 ━━━━',       hl:true},
+  ];
+
+  const lines = isWifi ? wifiLines : simLines;
+  lines.forEach(({t, txt, hl}) => {
+    setTimeout(() => {
+      const d = document.createElement('div');
+      d.style.color = hl ? '#ff4444' : '#00ff88';
+      d.style.marginBottom = '2px';
+      d.textContent = txt;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      if (hl) dangerBeep(); else beep(320, .02, .1);
+    }, t);
+  });
+
+  // Animate nodes
+  if (isWifi) {
+    const wTargets = {'pt2-emr':4800,'pt2-pacs':6400,'pt2-billing':7200,'pt2-old':3800};
+    Object.entries(wTargets).forEach(([id, delay]) => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) { el.style.background='rgba(255,51,102,.25)'; el.style.borderColor='#ff4444'; el.style.boxShadow='0 0 10px rgba(255,51,102,.5)'; dangerBeep(); }
+      }, delay);
+    });
+    setTimeout(() => {
+      const w = document.getElementById('pivotWifi2');
+      if (w) { w.style.borderColor='#ff4444'; w.style.background='rgba(255,51,102,.15)'; }
+    }, 2000);
+  } else {
+    const sTargets = {'pt2s-vpn':3800,'pt2s-emr':4600,'pt2s-pacs':5200,'pt2s-billing':7400};
+    Object.entries(sTargets).forEach(([id, delay]) => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) { el.style.background='rgba(255,51,102,.25)'; el.style.borderColor='#ff4444'; el.style.boxShadow='0 0 10px rgba(255,51,102,.5)'; dangerBeep(); }
+      }, delay);
+    });
+  }
+
+  // Update outcome content based on scenario
+  const totalTime = lines[lines.length-1].t + 800;
+  setTimeout(() => {
+    if (!isWifi) {
+      document.getElementById('pivotOutcomeDetail').innerHTML =
+        '<span style="color:#ff4444">■</span> VPN認証サーバー：保存済み証明書を窃取・直接VPNログイン<br>' +
+        '<span style="color:#ff4444">■</span> 電子カルテ：患者<strong style="color:var(--red)"> 31,408名分</strong>の個人情報・病歴にアクセス<br>' +
+        '<span style="color:#ff4444">■</span> PACS：医療画像データを窃取・暗号化<br>' +
+        '<span style="color:#ff4444">■</span> 支給端末のMDM管理では<strong style="color:var(--red)">SIM経由通信は制御不可</strong>';
+      document.getElementById('pivotKillchain').innerHTML =
+        '私物SIM挿入 <span style="color:var(--orange)">→</span> デュアルホーム化 <span style="color:var(--orange)">→</span> C2接続確立 <span style="color:var(--orange)">→</span> VPN認証情報窃取 <span style="color:var(--orange)">→</span> 院内侵入 <span style="color:var(--red);font-weight:bold">→ ランサムウェア展開</span>';
+      document.getElementById('pivotTips').innerHTML =
+        '<strong style="color:var(--cyan)">💡 対策</strong><br>' +
+        '端末管理規程に<strong>「SIM挿入禁止」を明記</strong>。<br>' +
+        'MDMでSIM変更検知・ロック設定（機種依存）。<br>' +
+        '<strong style="color:var(--red)">根本策：支給端末への私物SIM挿入を規程で禁止し、定期監査を実施。</strong>';
+    } else {
+      document.getElementById('pivotOutcomeDetail').innerHTML =
+        '<span style="color:#ff4444">■</span> 電子カルテ：患者<strong style="color:var(--red)"> 31,408名分</strong>の個人情報・病歴にアクセス<br>' +
+        '<span style="color:#ff4444">■</span> PACS：画像共有タブレットの認証情報経由で医療画像を窃取・暗号化<br>' +
+        '<span style="color:#ff4444">■</span> 医事会計：請求データ改ざん<br>' +
+        '<span style="color:#ff4444">■</span> <strong style="color:var(--red)">入口は誰も管理していない野良ルーター1台だった</strong>';
+      document.getElementById('pivotKillchain').innerHTML =
+        '利便性優先の持ち込み機器 <span style="color:var(--orange)">→</span> 初期PW・未更新放置 <span style="color:var(--orange)">→</span> 攻撃者に乗っ取り <span style="color:var(--orange)">→</span> 院内LANスキャン <span style="color:var(--orange)">→</span> 認証情報窃取 <span style="color:var(--orange)">→</span> 横展開 <span style="color:var(--red);font-weight:bold">→ ランサムウェア展開</span>';
+      document.getElementById('pivotTips').innerHTML =
+        '<strong style="color:var(--cyan)">💡 利便性と安全性のジレンマ</strong><br>' +
+        '「画像を手軽に共有したい」「研究データを保存したい」という動機は正当です。<br>' +
+        'しかしその<strong>利便性のために選んだ方法</strong>が、院内全体を危険にさらします。<br><br>' +
+        '<strong style="color:var(--red)">根本策：</strong><br>' +
+        '・ネットワーク接続機器の台帳管理と定期棚卸し<br>' +
+        '・「勝手に繋いでいい機器はない」を規程に明記';
+    }
+    document.getElementById('pivotOutcome2').style.display = '';
+    document.getElementById('pivotOutcome2').scrollIntoView({behavior:'smooth', block:'start'});
+    setTimeout(() => triggerRansomware(), 2000);
+  }, totalTime);
+}
+
+function resetPivot2() {
+  document.getElementById('pivotLog2').innerHTML = '';
+  document.getElementById('pivotOutcome2').style.display = 'none';
+  document.getElementById('pivotStartBtn2').style.display = '';
+  // Reset outcome text to wifi default
+  document.getElementById('pivotOutcomeDetail').innerHTML =
+    '<span style="color:#ff4444">■</span> 電子カルテ：患者<strong style="color:var(--red)"> 31,408名分</strong>の個人情報・病歴にアクセス<br>' +
+    '<span style="color:#ff4444">■</span> PACS：画像共有タブレットの認証情報経由で医療画像を窃取・暗号化<br>' +
+    '<span style="color:#ff4444">■</span> 医事会計：請求データ改ざん<br>' +
+    '<span style="color:#ff4444">■</span> <strong style="color:var(--red)">入口は誰も管理していない野良ルーター1台だった</strong>';
+  document.getElementById('pivotKillchain').innerHTML =
+    '利便性優先の持ち込み機器 <span style="color:var(--orange)">→</span> 初期PW・未更新放置 <span style="color:var(--orange)">→</span> 攻撃者に乗っ取り <span style="color:var(--orange)">→</span> 院内LANスキャン <span style="color:var(--orange)">→</span> 認証情報窃取 <span style="color:var(--orange)">→</span> 横展開 <span style="color:var(--red);font-weight:bold">→ ランサムウェア展開</span>';
+  document.getElementById('pivotTips').innerHTML =
+    '<strong style="color:var(--cyan)">💡 利便性と安全性のジレンマ</strong><br>' +
+    '「画像を手軽に共有したい」という動機は正当です。しかしその方法が院内全体を危険にさらします。<br>' +
+    '<strong style="color:var(--red)">根本策：ネットワーク機器の台帳管理・定期棚卸し。IT部門承認済みの代替手段を提供。</strong>';
+  // Reset node colors for wifi diagram
+  ['pt2-emr','pt2-pacs','pt2-billing','pt2-old'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.style.background='var(--surface)'; el.style.borderColor='var(--border)'; el.style.boxShadow=''; }
+  });
+  ['pt2s-emr','pt2s-pacs','pt2s-billing','pt2s-vpn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.style.background='var(--surface)'; el.style.borderColor='var(--border)'; el.style.boxShadow=''; }
+  });
+  const w = document.getElementById('pivotWifi2');
+  if (w) { w.style.borderColor='var(--orange)'; w.style.background='#0a1a00'; }
+}
+
+function runPivotAttack() {
+  document.getElementById('pivotStartBtn').style.display = 'none';
+  dangerBeep();
+  const log = document.getElementById('pivotLog');
+  log.innerHTML = '';
+
+  // Target elements to animate
+  const targets = {
+    'pt-emr':     {delay:4800,  label:'電子カルテ(HOPE)'},
+    'pt-pacs':    {delay:7200,  label:'PACSサーバー'},
+    'pt-billing': {delay:9000,  label:'医事会計システム'},
+    'pt-old':     {delay:5600,  label:'WinServer 2012 R2'},
+  };
+
+  const lines = [
+    {t:0,    txt:'[PIVOT] 感染スマホ → 院内Wi-Fi接続を検知',         hl:false},
+    {t:600,  txt:'[SCAN]  内部ネットワークスキャン開始: 192.168.1.0/24', hl:false},
+    {t:1400, txt:'[SCAN]  ホスト発見: 192.168.1.10  電子カルテサーバ(HOPE)', hl:true},
+    {t:1800, txt:'[SCAN]  ホスト発見: 192.168.1.22  PACSサーバー',     hl:true},
+    {t:2200, txt:'[SCAN]  ホスト発見: 192.168.1.35  医事会計システム', hl:true},
+    {t:2600, txt:'[SCAN]  ホスト発見: 192.168.1.51  Windows Server 2012 R2 ← EOL!', hl:true},
+    {t:3200, txt:'[VULN]  CVE-2017-0144 (EternalBlue) / WinServer 2012 R2 に有効', hl:true},
+    {t:3800, txt:'[EXPLOIT] EternalBlue送信中... 192.168.1.51',       hl:true},
+    {t:4400, txt:'[SHELL] リモートシェル取得: 192.168.1.51 ✓',        hl:true},
+    {t:4800, txt:'[LATERAL] 電子カルテDB接続: 31,408件の患者情報にアクセス', hl:true},
+    {t:5600, txt:'[LATERAL] WinServer経由でドメイン管理者権限を奪取',  hl:true},
+    {t:6400, txt:'[LATERAL] PACS接続: 医療画像データ一覧取得',         hl:true},
+    {t:7200, txt:'[RANSOM] PixRevolution Ransomware モジュール展開中...', hl:true},
+    {t:8000, txt:'[RANSOM] 暗号化対象: 電子カルテ / PACS / 医事会計',  hl:true},
+    {t:8800, txt:'[RANSOM] 身代金要求メモ設置完了',                    hl:true},
+    {t:9400, txt:'[EXFIL] 患者情報→ダークウェブリークサイトへ転送中',   hl:true},
+    {t:10000,txt:'━━━━ 院内システム侵害完了 ━━━━',                  hl:true},
+  ];
+
+  lines.forEach(({t, txt, hl}) => {
+    setTimeout(() => {
+      const d = document.createElement('div');
+      d.style.color = hl ? '#ff4444' : '#00ff88';
+      d.style.marginBottom = '2px';
+      d.textContent = txt;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      if (hl) dangerBeep(); else beep(320, .02, .1);
+    }, t);
+  });
+
+  // Animate target nodes turning red
+  Object.entries(targets).forEach(([id, {delay}]) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.background = 'rgba(255,51,102,.25)';
+        el.style.borderColor = '#ff4444';
+        el.style.boxShadow = '0 0 10px rgba(255,51,102,.5)';
+        el.querySelectorAll('[style*="text-dim"]').forEach(t => t.style.color='#ff6666');
+        dangerBeep();
+      }
+    }, delay);
+  });
+
+  // Animate Wi-Fi turning orange/red
+  setTimeout(() => {
+    const wifi = document.getElementById('pivotWifi');
+    if (wifi) {
+      wifi.style.borderColor = '#ff4444';
+      wifi.style.background = 'rgba(255,51,102,.15)';
+    }
+  }, 3000);
+
+  // Show outcome
+  setTimeout(() => {
+    document.getElementById('pivotOutcome').style.display = '';
+    document.getElementById('pivotOutcome').scrollIntoView({behavior:'smooth', block:'start'});
+    setTimeout(() => triggerRansomware(), 2000);
+  }, 10800);
+}
+
+// Enter key for password
+document.getElementById('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')crackPW()});
+</script>
+</body>
+</html>
